@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getSiteUrl, SITE_CONFIG } from "@/lib/config/site";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -14,28 +15,23 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.guilhermedaros.com.br"
-  ),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "guilhermedaros.com.br",
+    default: SITE_CONFIG.name,
     template: "%s",
   },
-  applicationName: "guilhermedaros.com.br",
-  description:
-    "Engineering products, software architecture, and technical systems.",
+  applicationName: SITE_CONFIG.name,
+  description: SITE_CONFIG.description,
   openGraph: {
-    title: "guilhermedaros.com.br",
-    description:
-      "Engineering products, software architecture, and technical systems.",
-    siteName: "guilhermedaros.com.br",
+    title: SITE_CONFIG.name,
+    description: SITE_CONFIG.description,
+    siteName: SITE_CONFIG.name,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "guilhermedaros.com.br",
-    description:
-      "Engineering products, software architecture, and technical systems.",
+    title: SITE_CONFIG.name,
+    description: SITE_CONFIG.description,
   },
 };
 

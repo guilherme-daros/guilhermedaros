@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Post } from "@prisma/client";
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/badge";
 import { formatPostDate } from "@/lib/format";
 
 export default function Featured({ post }: { post: Post }) {

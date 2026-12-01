@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { postService } from "@/lib/services/postService";
 import { messageService } from "@/lib/services/messageService";
 import { subscriberService } from "@/lib/services/subscriberService";
-import { Badge } from "@/components/ui/Badge";
+import AdminTable from "@/components/admin/AdminTable";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Dashboard — guilhermedaros.admin",
@@ -73,84 +74,66 @@ export default async function AdminDashboard() {
           <h2 className="font-mono text-sm font-normal tracking-[-0.015em] text-[var(--heading-color)] mb-4">
             Recent Posts
           </h2>
-          <div className="border border-border rounded-[var(--radius)] overflow-hidden flex-1 flex flex-col">
-            <table className="w-full border-collapse font-mono text-[13px] flex-1">
-              <thead className="bg-[var(--ide-panel)]">
-                <tr>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    Title
-                  </th>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    Tag
-                  </th>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    Date
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {postSummary.recent.map((post) => (
-                  <tr key={post.id}>
-                    <td className="p-[10px_14px] border-t border-border text-foreground max-w-[280px] truncate">
-                      <Link
-                        href={`/post/${post.slug}`}
-                        className="text-[var(--heading-color)] no-underline transition-colors duration-150 hover:text-primary block truncate"
-                      >
-                        {post.title}
-                      </Link>
-                    </td>
-                    <td className="p-[10px_14px] border-t border-border text-foreground">
-                      <Badge variant="primary">{post.tag}</Badge>
-                    </td>
-                    <td className="p-[10px_14px] border-t border-border font-mono text-[12px] text-muted-foreground whitespace-nowrap">
-                      {new Date(post.published_at).toISOString().slice(0, 10)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AdminTable
+            isEmpty={postSummary.recent.length === 0}
+            emptyMessage="No posts yet."
+            headers={[
+              <th key="title">Title</th>,
+              <th key="tag">Tag</th>,
+              <th key="date">Date</th>,
+            ]}
+          >
+            {postSummary.recent.map((post) => (
+              <tr key={post.id}>
+                <td className="max-w-[280px] truncate">
+                  <Link
+                    href={`/post/${post.slug}`}
+                    className="block truncate"
+                  >
+                    {post.title}
+                  </Link>
+                </td>
+                <td>
+                  <Badge variant="primary">{post.tag}</Badge>
+                </td>
+                <td className="mono">
+                  {new Date(post.published_at).toISOString().slice(0, 10)}
+                </td>
+              </tr>
+            ))}
+          </AdminTable>
         </section>
 
         <section className="flex flex-col">
           <h2 className="font-mono text-sm font-normal tracking-[-0.015em] text-[var(--heading-color)] mb-4">
             Recent Messages
           </h2>
-          <div className="border border-border rounded-[var(--radius)] overflow-hidden flex-1 flex flex-col">
-            <table className="w-full border-collapse font-mono text-[13px] flex-1">
-              <thead className="bg-[var(--ide-panel)]">
-                <tr>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    From
-                  </th>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    Subject
-                  </th>
-                  <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
-                    Date
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {messageSummary.recent.map((msg) => (
-                  <tr key={msg.id}>
-                    <td className="p-[10px_14px] border-t border-border text-foreground max-w-[280px] truncate">
-                      {!msg.read && (
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5 align-middle"></span>
-                      )}
-                      {msg.name}
-                    </td>
-                    <td className="p-[10px_14px] border-t border-border text-foreground max-w-[280px] truncate">
-                      {msg.subject || "(no subject)"}
-                    </td>
-                    <td className="p-[10px_14px] border-t border-border font-mono text-[12px] text-muted-foreground whitespace-nowrap">
-                      {new Date(msg.created_at).toISOString().slice(0, 10)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AdminTable
+            isEmpty={messageSummary.recent.length === 0}
+            emptyMessage="No messages yet."
+            headers={[
+              <th key="from">From</th>,
+              <th key="subject">Subject</th>,
+              <th key="date">Date</th>,
+            ]}
+          >
+            {messageSummary.recent.map((msg) => (
+              <tr key={msg.id}>
+                <td className="max-w-[280px] truncate">
+                  {!msg.read && (
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5 align-middle" />
+                  )}
+                  {msg.name}
+                </td>
+                <td className="max-w-[280px] truncate">
+                  {msg.subject || "(no subject)"}
+                </td>
+                <td className="mono">
+                  {new Date(msg.created_at).toISOString().slice(0, 10)}
+                </td>
+              </tr>
+            ))}
+          </AdminTable>
         </section>
       </div>
     </>

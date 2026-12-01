@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { postService } from "@/lib/services/postService";
 import { userService } from "@/lib/services/userService";
 import { socialService } from "@/lib/services/socialService";
@@ -14,33 +13,17 @@ import {
   withAdminAction,
   withAdminActionState,
 } from "@/lib/actionHelpers";
+import {
+  PositiveIdSchema,
+  PostSchema,
+  SocialLinksSchema,
+  SubscriberIdsSchema,
+  UserSchema,
+  type SocialLinkPayload,
+} from "@/lib/validations/admin";
 import type { ActionState } from "@/types";
 
-export type { ActionState };
-
-const PostSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      "Slug must contain only lowercase letters, numbers, and hyphens"
-    ),
-  excerpt: z.string().trim().min(1, "Excerpt is required").max(1_000),
-  content: z.string().max(200_000),
-  tag: z.string().trim().min(1, "Tag is required").max(50),
-  read_time: z.coerce.number().int().min(1).max(300),
-  published_at: z
-    .string()
-    .min(1, "Published date is required")
-    .refine((val) => !Number.isNaN(Date.parse(val)), "Invalid published date"),
-  is_featured: z.boolean(),
-});
-
-const PositiveIdSchema = z.number().int().positive();
+export type { ActionState, SocialLinkPayload };
 
 export async function createPost(
   _prevState: ActionState | null,
@@ -166,30 +149,13 @@ export async function deleteSubscriber(id: number): Promise<void> {
 
 export async function deleteSubscribers(ids: number[]): Promise<void> {
   await withAdminAction(async () => {
-    const parsedIds = z.array(PositiveIdSchema).min(1).max(500).parse(ids);
+    const parsedIds = SubscriberIdsSchema.parse(ids);
     await subscriberService.deleteManySubscribers(parsedIds);
 
     revalidatePath("/admin/subscribers");
     revalidatePath("/admin");
   });
 }
-
-const UserSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, "Username must be at least 3 characters")
-    .max(50)
-    .regex(
-      /^[a-zA-Z0-9_.-]+$/,
-      "Username can only contain letters, numbers, dots, underscores, and hyphens"
-    ),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(128),
-  role: z.enum(["admin", "viewer"]),
-});
 
 export async function createUser(formData: FormData): Promise<void> {
   await withAdminAction(async () => {
@@ -219,30 +185,6 @@ export async function deleteUser(id: number): Promise<void> {
     revalidatePath("/admin/users");
   });
 }
-
-const SocialLinksSchema = z.array(
-  z.object({
-    id: PositiveIdSchema.optional(),
-    platform: z.string().trim().min(1, "Platform is required").max(50),
-    url: z
-      .string()
-      .trim()
-      .url("Invalid URL")
-      .max(500)
-      .refine((val) => {
-        try {
-          const parsed = new URL(val);
-          return parsed.protocol === "http:" || parsed.protocol === "https:";
-        } catch {
-          return false;
-        }
-      }, "URL must use http:// or https://"),
-    handle: z.string().trim().max(100).optional(),
-    sort_order: z.number().int().min(0),
-  })
-);
-
-export type SocialLinkPayload = z.infer<typeof SocialLinksSchema>[number];
 
 export async function updateSocialLinks(
   _prevState: ActionState | null,

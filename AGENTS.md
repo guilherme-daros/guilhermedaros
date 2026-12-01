@@ -29,7 +29,7 @@ graph TD
 
 > [!TIP]
 > **Rule 2: Boundary Validations**
-> Always define and validate payload types with **Zod** at entry points (like Server Actions or API routes) before invoking domain services, and format errors with `formatActionError`.
+> Always define and validate payload types with **Zod** (`./lib/validations/`) at entry points (like Server Actions or API routes) before invoking domain services, and format errors with `formatActionError`.
 
 > [!WARNING]
 > **Rule 3: Authentication and Authorization**
@@ -37,7 +37,7 @@ graph TD
 
 > [!NOTE]
 > **Rule 4: Styling Conventions**
-> The project uses **Tailwind CSS** for layout, typography, and styling. Shared design system primitives reside under `./components/ui/` (e.g., `button`, `input`, `Card`, `Badge`, `label`, `textarea`, `select`, `alert`, `dialog`, `table`, `sidebar`). Avoid creating legacy CSS Modules (`*.module.css`); compile all visual components using Tailwind's styling tokens and utility classes.
+> The project uses **Tailwind CSS** for layout, typography, and styling. Shared design system primitives reside under `./components/ui/` in strict `kebab-case` (e.g., `button`, `input`, `badge`, `label`, `textarea`, `select`, `alert`, `dialog`, `sheet`, `sidebar`, `theme-toggle`). Avoid creating legacy CSS Modules (`*.module.css`); compile all visual components using Tailwind's styling tokens and utility classes.
 
 ---
 
@@ -57,13 +57,19 @@ For a quick reference of the codebase:
 *   **Entrypoints & Handlers**:
     *   [`app/actions/admin.ts`](./app/actions/admin.ts) — Admin-only server actions.
     *   [`app/actions/public.ts`](./app/actions/public.ts) — Rate-limited public form submissions and post view tracking.
+    *   [`lib/validations/`](./lib/validations) — Shared Zod boundary schemas (`admin.ts`, `public.ts`).
     *   [`proxy.ts`](./proxy.ts) — Next.js 16 authentication & role-guard proxy for `/admin/:path*`.
-*   **Configuration**:
+*   **Configuration & Shared Helpers**:
+    *   [`lib/config/site.ts`](./lib/config/site.ts) — Canonical site name, contact email, and `getSiteUrl()`.
+    *   [`lib/og.ts`](./lib/og.ts) — Shared OpenGraph palette and cached `JetBrainsMono` font loader.
+    *   [`lib/sanitize.ts`](./lib/sanitize.ts) — Serverless-safe HTML allowlist sanitizer and TOC heading extractor.
     *   [`lib/auth.ts`](./lib/auth.ts) — NextAuth.js handler setup.
     *   [`lib/prisma.ts`](./lib/prisma.ts) — Prisma Client initialization singleton.
     *   [`next.config.ts`](./next.config.ts) — Next.js settings, dev origins, and HTTP security headers.
 *   **UI Components & Shared Primitives**:
-    *   [`components/ui/`](./components/ui) — Shared design system primitives built with Tailwind CSS.
+    *   [`components/ui/`](./components/ui) — Shared `kebab-case` design system primitives built with Tailwind CSS.
+    *   [`components/admin/`](./components/admin) — Admin layout, header context (`AdminHeaderContext.tsx`), tables (`AdminTable.tsx`), and forms.
+    *   [`components/public/`](./components/public) — Public blog layout sections, post cards/rows, and article components.
 
 ---
 

@@ -7,7 +7,7 @@ A full-stack product & software engineering blog platform built with **Next.js 1
 - **Public Blog**: Browse, filter by topic, full-text search, and read technical articles with a live reading progress bar, table of contents, dynamic Open Graph cards, and debounced view telemetry.
 - **Admin Dashboard**: Manage posts, messages, newsletter subscribers, social links, and user accounts with strict `"admin"` vs read-only `"viewer"` role enforcement.
 - **Service Layer Architecture**: All domain queries, transactions, sanitization, and invariants live inside `lib/services/`.
-- **Security & Validation**: NextAuth JWT sessions, boundary Zod validation, server + client DOMPurify HTML sanitization, bounded per-entry IP rate limiting, and baseline security headers.
+- **Security & Validation**: NextAuth JWT sessions, boundary Zod validation (`lib/validations/`), serverless-safe `xss` HTML allowlist sanitization, bounded per-entry IP rate limiting, and baseline security headers.
 - **Automated Verification**: Vitest + React Testing Library unit/integration suite, ESLint, TypeScript (`tsc --noEmit`), and GitHub Actions CI.
 
 ---
@@ -18,7 +18,7 @@ A full-stack product & software engineering blog platform built with **Next.js 1
 - **UI & Styling**: React 19, Tailwind CSS, Radix UI / shadcn primitives, Cursor Light & Midnight themes
 - **Database & ORM**: PostgreSQL 17 (Docker Compose locally) + Prisma 7 (`@prisma/adapter-pg`)
 - **Authentication**: NextAuth.js v4 (`CredentialsProvider`, JWT strategy)
-- **Validation & Sanitization**: Zod v4 & Isomorphic DOMPurify
+- **Validation & Sanitization**: Zod v4 & `xss` HTML allowlist sanitizer
 - **Testing**: Vitest 4 & React Testing Library
 
 ---
@@ -36,15 +36,20 @@ A full-stack product & software engineering blog platform built with **Next.js 1
 │   ├── robots.ts
 │   └── sitemap.ts
 ├── components/
-│   ├── admin/            # Admin dashboard forms, tables, and modals
-│   ├── public/           # Public blog sections, cards, and article client widgets
-│   └── ui/               # Shared Tailwind / shadcn primitives
+│   ├── admin/            # Admin dashboard forms, header context, tables, and modals
+│   ├── public/           # Public blog sections, cards, and article components
+│   └── ui/               # Shared kebab-case Tailwind / shadcn primitives
 ├── lib/
+│   ├── config/           # Canonical site metadata and URL helpers (site.ts)
 │   ├── services/         # Domain service layer (post, user, message, subscriber, social)
+│   ├── validations/      # Zod boundary schemas (admin.ts, public.ts)
 │   ├── actionHelpers.ts  # Auth wrappers and Zod error formatting
 │   ├── auth.ts           # NextAuth configuration
+│   ├── format.ts         # Deterministic UTC date & number formatters
+│   ├── og.ts             # Shared OpenGraph palette & font loader
 │   ├── prisma.ts         # Prisma singleton
-│   └── rateLimit.ts      # Bounded per-entry rate limiter
+│   ├── rateLimit.ts      # Bounded per-entry rate limiter
+│   └── sanitize.ts       # HTML allowlist sanitizer & TOC parser
 ├── prisma/
 │   └── schema.prisma     # PostgreSQL schema and indexes
 ├── scripts/

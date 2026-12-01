@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { SITE_CONFIG } from "@/lib/config/site";
 import { socialService } from "@/lib/services/socialService";
 import ContactForm from "@/components/public/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact — guilhermedaros.com.br",
+  title: `Contact — ${SITE_CONFIG.name}`,
 };
 
 export default async function ContactPage() {
@@ -39,10 +40,10 @@ export default async function ContactPage() {
               Prefer email? Write to me directly at:
             </p>
             <a
-              href="mailto:contato@guilhermedaros.com.br"
+              href={`mailto:${SITE_CONFIG.contactEmail}`}
               className="font-mono text-[14px] text-primary no-underline border-b border-primary/30 transition-colors duration-200 hover:border-primary"
             >
-              contato@guilhermedaros.com.br
+              {SITE_CONFIG.contactEmail}
             </a>
           </div>
 

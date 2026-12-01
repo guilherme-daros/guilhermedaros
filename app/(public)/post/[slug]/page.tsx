@@ -9,7 +9,8 @@ import {
 } from "@/components/public/ArticleClient";
 import ArticleBody from "@/components/public/ArticleBody";
 import PostCard from "@/components/public/PostCard";
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/badge";
+import { getSiteUrl, SITE_CONFIG } from "@/lib/config/site";
 import { formatPostDate } from "@/lib/format";
 
 export async function generateMetadata({
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const post = await postService.getPostBySlug(slug);
   if (!post) return {};
   return {
-    title: `${post.title} — guilhermedaros.com.br`,
+    title: `${post.title} — ${SITE_CONFIG.name}`,
     description: post.excerpt,
   };
 }
@@ -41,7 +42,7 @@ export default async function PostPage({
   const { prevPost, nextPost, related } =
     await postService.getPostNavigationAndRelated(post);
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const baseUrl = getSiteUrl();
   const postUrl = `${baseUrl}/post/${encodeURIComponent(post.slug)}`;
 
   return (

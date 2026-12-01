@@ -6,7 +6,7 @@ import { postService } from "@/lib/services/postService";
 import { deletePost, featurePost } from "@/app/actions/admin";
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 import AdminTable from "@/components/admin/AdminTable";
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Posts — guilhermedaros.admin",

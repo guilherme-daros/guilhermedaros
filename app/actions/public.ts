@@ -1,35 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { messageService } from "@/lib/services/messageService";
 import { subscriberService } from "@/lib/services/subscriberService";
 import { postService } from "@/lib/services/postService";
 import { isRateLimited, getClientIp } from "@/lib/rateLimit";
 import { formatActionError } from "@/lib/actionHelpers";
+import {
+  ContactSchema,
+  NewsletterSchema,
+  PostViewSlugSchema,
+} from "@/lib/validations/public";
 import type { ActionState } from "@/types";
-
-// ─── Schemas ──────────────────────────────────────────────────────────────────
-
-const ContactSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(100),
-  email: z.string().trim().email("Invalid email address").max(254),
-  subject: z.string().trim().max(200).optional(),
-  message: z.string().trim().min(1, "Message is required").max(5_000),
-});
-
-const NewsletterSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("Invalid email address")
-    .max(254),
-});
-
-const PostViewSlugSchema = z.string().trim().min(1).max(200);
-
-// ─── Actions ──────────────────────────────────────────────────────────────────
 
 export async function submitContactForm(
   _prevState: ActionState | null,

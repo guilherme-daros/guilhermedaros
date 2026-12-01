@@ -8,7 +8,7 @@ import { deleteUser } from "@/app/actions/admin";
 import CreateUserModal from "@/components/admin/CreateUserModal";
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 import AdminTable from "@/components/admin/AdminTable";
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Users — guilhermedaros.admin",

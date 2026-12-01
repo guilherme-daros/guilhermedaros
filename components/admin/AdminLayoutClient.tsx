@@ -4,11 +4,11 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import ThemeToggle from "@/components/ui/ThemeToggle";
+import ThemeToggle from "@/components/ui/theme-toggle";
 import {
   AdminHeaderProvider,
   useAdminHeader,
-} from "@/lib/contexts/AdminHeaderContext";
+} from "./AdminHeaderContext";
 import {
   Sidebar,
   SidebarContent,

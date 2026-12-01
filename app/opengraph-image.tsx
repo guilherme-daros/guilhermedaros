@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { SITE_CONFIG } from "@/lib/config/site";
+import { getJetBrainsMonoFont, OG_PALETTE } from "@/lib/og";
 
 export const alt = "guilhermedaros.com.br";
 export const size = {
@@ -8,19 +8,6 @@ export const size = {
   height: 630,
 };
 export const contentType = "image/png";
-
-let cachedFontPromise: Promise<Buffer> | null = null;
-
-function getJetBrainsMonoFont(): Promise<Buffer> {
-  if (!cachedFontPromise) {
-    const fontPath = path.join(
-      process.cwd(),
-      "public/fonts/JetBrainsMono-Regular.ttf"
-    );
-    cachedFontPromise = readFile(fontPath);
-  }
-  return cachedFontPromise;
-}
 
 export default async function Image() {
   const fontData = await getJetBrainsMonoFont();
@@ -31,13 +18,13 @@ export default async function Image() {
         style={{
           width: "100%",
           height: "100%",
-          backgroundColor: "#1e2127",
+          backgroundColor: OG_PALETTE.background,
           fontFamily: "JetBrains Mono",
           display: "flex",
           flexDirection: "column",
           padding: "50px",
-          color: "#d8dee9",
-          border: "12px solid #191c22",
+          color: OG_PALETTE.foreground,
+          border: `12px solid ${OG_PALETTE.frameBorder}`,
           position: "relative",
         }}
       >
@@ -47,7 +34,7 @@ export default async function Image() {
             alignItems: "center",
             width: "100%",
             height: "40px",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.05)",
+            borderBottom: `1px solid ${OG_PALETTE.divider}`,
             marginBottom: "50px",
           }}
         >
@@ -57,7 +44,7 @@ export default async function Image() {
                 width: "12px",
                 height: "12px",
                 borderRadius: "50%",
-                backgroundColor: "#bf616a",
+                backgroundColor: OG_PALETTE.dotRed,
               }}
             />
             <div
@@ -65,7 +52,7 @@ export default async function Image() {
                 width: "12px",
                 height: "12px",
                 borderRadius: "50%",
-                backgroundColor: "#ebcb8b",
+                backgroundColor: OG_PALETTE.dotYellow,
               }}
             />
             <div
@@ -73,11 +60,11 @@ export default async function Image() {
                 width: "12px",
                 height: "12px",
                 borderRadius: "50%",
-                backgroundColor: "#a3be8c",
+                backgroundColor: OG_PALETTE.dotGreen,
               }}
             />
           </div>
-          <div style={{ fontSize: "16px", color: "#7b88a1" }}>
+          <div style={{ fontSize: "16px", color: OG_PALETTE.muted }}>
             guest@guilhermedaros:~
           </div>
         </div>
@@ -95,11 +82,13 @@ export default async function Image() {
               display: "flex",
               alignItems: "center",
               fontSize: "28px",
-              color: "#7b88a1",
+              color: OG_PALETTE.muted,
               marginBottom: "20px",
             }}
           >
-            <span style={{ color: "#ff6b00", marginRight: "12px" }}>$</span>
+            <span style={{ color: OG_PALETTE.accent, marginRight: "12px" }}>
+              $
+            </span>
             <span>npm run dev</span>
           </div>
 
@@ -107,29 +96,29 @@ export default async function Image() {
             style={{
               fontSize: "52px",
               fontWeight: 500,
-              color: "#ffffff",
+              color: OG_PALETTE.heading,
               display: "flex",
               alignItems: "center",
               marginBottom: "16px",
             }}
           >
             <span>guilhermedaros</span>
-            <span style={{ color: "#ff6b00" }}>.</span>
+            <span style={{ color: OG_PALETTE.accent }}>.</span>
             <span>com</span>
-            <span style={{ color: "#ff6b00" }}>.</span>
+            <span style={{ color: OG_PALETTE.accent }}>.</span>
             <span>br</span>
             <div
               style={{
                 width: "20px",
                 height: "48px",
-                backgroundColor: "#ff6b00",
+                backgroundColor: OG_PALETTE.accent,
                 marginLeft: "16px",
               }}
             />
           </div>
 
-          <div style={{ fontSize: "24px", color: "#7b88a1" }}>
-            Engineering products, software architecture, and technical systems.
+          <div style={{ fontSize: "24px", color: OG_PALETTE.muted }}>
+            {SITE_CONFIG.description}
           </div>
         </div>
 
@@ -139,8 +128,8 @@ export default async function Image() {
             justifyContent: "space-between",
             width: "100%",
             fontSize: "16px",
-            color: "#7b88a1",
-            borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+            color: OG_PALETTE.muted,
+            borderTop: `1px solid ${OG_PALETTE.divider}`,
             paddingTop: "24px",
           }}
         >

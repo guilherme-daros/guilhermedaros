@@ -1,7 +1,7 @@
 "use client";
 
 import React, { ReactNode, useEffect } from "react";
-import { useAdminHeader } from "@/lib/contexts/AdminHeaderContext";
+import { useAdminHeader } from "./AdminHeaderContext";
 
 interface AdminPageLayoutProps {
   title: string;
