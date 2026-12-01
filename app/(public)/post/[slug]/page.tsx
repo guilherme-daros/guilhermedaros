@@ -70,7 +70,7 @@ export default async function PostPage({
             <span>&middot;</span>
             <span>{post.reads} views</span>
           </div>
-          <h1 className="text-[40px] leading-[48px] font-normal tracking-[-1px] mb-4 max-[640px]:text-[28px] max-[640px]:leading-[34px]">
+          <h1 className="font-mono text-[36px] leading-[44px] font-normal tracking-[-1px] mb-4 max-[640px]:text-[24px] max-[640px]:leading-[32px]">
             {post.title}
           </h1>
           <p className="text-[18px] leading-[28px] text-muted-foreground">
@@ -116,7 +116,7 @@ export default async function PostPage({
                 <span className="block font-mono text-[10px] tracking-[1.5px] uppercase text-primary mb-1">
                   &larr; Previous
                 </span>
-                <span className="block text-[14px] text-[var(--heading-color)] leading-[20px]">
+                <span className="block font-mono text-[13px] tracking-[-0.015em] text-[var(--heading-color)] leading-[20px]">
                   {prevPost.title}
                 </span>
               </Link>
@@ -131,7 +131,7 @@ export default async function PostPage({
                 <span className="block font-mono text-[10px] tracking-[1.5px] uppercase text-primary mb-1">
                   Next &rarr;
                 </span>
-                <span className="block text-[14px] text-[var(--heading-color)] leading-[20px]">
+                <span className="block font-mono text-[13px] tracking-[-0.015em] text-[var(--heading-color)] leading-[20px]">
                   {nextPost.title}
                 </span>
               </Link>
@@ -145,7 +145,7 @@ export default async function PostPage({
       {related.length > 0 && (
         <section className="max-w-[960px] mx-auto px-6 pb-20">
           <div className="flex items-baseline justify-between mb-8 border-b border-border pb-4">
-            <h2 className="text-xl font-normal">More in {post.tag}</h2>
+            <h2 className="font-mono text-lg font-normal tracking-[-0.02em]">More in {post.tag}</h2>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6 max-[640px]:grid-cols-1">
             {related.map((relatedPost) => (

@@ -37,7 +37,7 @@ export default async function ArchivePage({
         <div className="inline-block font-mono text-[12px] tracking-[1.92px] uppercase text-primary border border-primary rounded-[var(--radius)] px-4 py-[6px] mb-8">
           {"// Archive"}
         </div>
-        <h1 className="text-[48px] font-normal leading-[56px] tracking-[-1.5px] text-[var(--heading-color)] mb-6 max-[640px]:text-[28px] max-[640px]:leading-[34px]">
+        <h1 className="font-mono text-[42px] font-normal leading-[50px] tracking-[-1.2px] text-[var(--heading-color)] mb-6 max-[640px]:text-[26px] max-[640px]:leading-[32px]">
           The full collection
         </h1>
         <p className="text-muted-foreground">

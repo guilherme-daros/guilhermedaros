@@ -15,7 +15,7 @@ export default async function ContactPage() {
         <div className="inline-block font-mono text-[12px] tracking-[1.92px] uppercase text-primary border border-primary rounded-[var(--radius)] px-4 py-[6px] mb-8">
           {"// Contact"}
         </div>
-        <h1 className="text-[48px] font-normal leading-[56px] tracking-[-1.5px] text-[var(--heading-color)] mb-6 max-[640px]:text-[28px] max-[640px]:leading-[34px]">
+        <h1 className="font-mono text-[42px] font-normal leading-[50px] tracking-[-1.2px] text-[var(--heading-color)] mb-6 max-[640px]:text-[26px] max-[640px]:leading-[32px]">
           Let&apos;s talk
         </h1>
         <p className="text-[20px] leading-[32px] text-muted-foreground max-w-[640px]">
@@ -26,7 +26,7 @@ export default async function ContactPage() {
 
       <div className="grid grid-cols-[1fr_320px] gap-12 pt-10 max-[768px]:grid-cols-1">
         <div>
-          <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+          <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
             Send a message
           </h2>
           <ContactForm />
@@ -34,7 +34,7 @@ export default async function ContactPage() {
 
         <aside className="flex flex-col gap-6">
           <div className="bg-surface border border-border rounded-[var(--radius)] p-6">
-            <h3 className="font-medium mb-2">Direct email</h3>
+            <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-2">Direct email</h3>
             <p className="text-sm leading-relaxed text-muted-foreground mb-2">
               Prefer email? Write to me directly at:
             </p>
@@ -47,7 +47,7 @@ export default async function ContactPage() {
           </div>
 
           <div className="bg-surface border border-border rounded-[var(--radius)] p-6">
-            <h3 className="font-medium mb-2">Response time</h3>
+            <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-2">Response time</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               I typically respond within <strong>48 hours</strong>. For urgent
               matters, reach out on social channels.
@@ -55,7 +55,7 @@ export default async function ContactPage() {
           </div>
 
           <div className="bg-surface border border-border rounded-[var(--radius)] p-6">
-            <h3 className="font-medium mb-2">What I can help with</h3>
+            <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-2">What I can help with</h3>
             <ul className="list-none flex flex-col gap-2 p-0 text-sm text-muted-foreground">
               <li>Questions about posts or architecture</li>
               <li>Collaboration or guest posts</li>
@@ -66,7 +66,7 @@ export default async function ContactPage() {
 
           {socialLinks.length > 0 && (
             <div className="bg-surface border border-border rounded-[var(--radius)] p-6">
-              <h3 className="font-medium mb-3">Find me elsewhere</h3>
+              <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-3">Find me elsewhere</h3>
               <div className="flex flex-col gap-2">
                 {socialLinks.map((link) => (
                   <a

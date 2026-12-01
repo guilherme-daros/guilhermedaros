@@ -54,7 +54,7 @@ export default function PostsGrid({ posts }: { posts: Post[] }) {
   return (
     <section className="posts-section py-12 max-w-[80rem] mx-auto px-6" id="posts">
       <div className="flex justify-between items-baseline mb-4">
-        <h2 className="text-xl font-normal text-neutral-950 dark:text-white">
+        <h2 className="font-mono text-lg font-normal tracking-[-0.02em] text-neutral-950 dark:text-white">
           Latest Posts
         </h2>
         <div>

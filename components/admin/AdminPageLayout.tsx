@@ -51,7 +51,7 @@ export default function AdminPageLayout({
       {!isRealProvider && (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white m-0">
+            <h2 className="font-mono text-xl font-medium tracking-[-0.02em] text-neutral-950 dark:text-white m-0">
               {title}
             </h2>
             {itemName && (

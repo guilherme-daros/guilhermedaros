@@ -70,11 +70,11 @@ export default async function AdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <section className="flex flex-col">
-          <h2 className="text-[16px] font-normal text-[var(--heading-color)] mb-4">
+          <h2 className="font-mono text-sm font-normal tracking-[-0.015em] text-[var(--heading-color)] mb-4">
             Recent Posts
           </h2>
           <div className="border border-border rounded-[var(--radius)] overflow-hidden flex-1 flex flex-col">
-            <table className="w-full border-collapse text-[13px] flex-1">
+            <table className="w-full border-collapse font-mono text-[13px] flex-1">
               <thead className="bg-[var(--ide-panel)]">
                 <tr>
                   <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">
@@ -113,11 +113,11 @@ export default async function AdminDashboard() {
         </section>
 
         <section className="flex flex-col">
-          <h2 className="text-[16px] font-normal text-[var(--heading-color)] mb-4">
+          <h2 className="font-mono text-sm font-normal tracking-[-0.015em] text-[var(--heading-color)] mb-4">
             Recent Messages
           </h2>
           <div className="border border-border rounded-[var(--radius)] overflow-hidden flex-1 flex flex-col">
-            <table className="w-full border-collapse text-[13px] flex-1">
+            <table className="w-full border-collapse font-mono text-[13px] flex-1">
               <thead className="bg-[var(--ide-panel)]">
                 <tr>
                   <th className="font-mono text-[12px] tracking-[1.2px] uppercase text-muted-foreground p-[10px_14px] text-left font-normal">

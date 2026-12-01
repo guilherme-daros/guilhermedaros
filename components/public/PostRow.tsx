@@ -35,7 +35,7 @@ export default function PostRow({ post }: PostRowProps) {
             {post.read_time} min read
           </span>
         </div>
-        <h3 className="text-base font-medium text-[var(--heading-color)] mb-0.5 truncate">
+        <h3 className="font-mono text-[15px] font-medium tracking-[-0.02em] text-[var(--heading-color)] mb-0.5 truncate">
           {post.title}
         </h3>
         <p className="text-sm text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis max-[640px]:whitespace-normal">

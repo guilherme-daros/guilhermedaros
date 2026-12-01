@@ -91,7 +91,7 @@ export default function MessageItem({
               <div className="font-mono text-xs text-muted-foreground mb-3">
                 {msg.name} &lt;{msg.email}&gt;
               </div>
-              <p className="text-sm leading-relaxed m-0 text-foreground whitespace-pre-wrap">
+              <p className="font-sans text-sm leading-relaxed m-0 text-foreground whitespace-pre-wrap">
                 {msg.body}
               </p>
               <a

@@ -7,7 +7,7 @@ export default function Featured({ post }: { post: Post }) {
   return (
     <section className="py-12 max-w-[80rem] mx-auto px-6">
       <div className="flex justify-between items-baseline mb-4">
-        <h2 className="text-xl font-normal text-neutral-950 dark:text-white">
+        <h2 className="font-mono text-lg font-normal tracking-[-0.02em] text-neutral-950 dark:text-white">
           Featured
         </h2>
         <Link
@@ -31,7 +31,7 @@ export default function Featured({ post }: { post: Post }) {
               <span>&middot;</span>
               <span>{post.read_time} min read</span>
             </div>
-            <h3 className="text-2xl font-medium text-neutral-950 dark:text-white mb-4 leading-tight">
+            <h3 className="font-mono text-xl font-medium tracking-[-0.02em] text-neutral-950 dark:text-white mb-4 leading-snug">
               <Link
                 href={`/post/${post.slug}`}
                 className="hover:text-primary transition-colors no-underline"
@@ -49,7 +49,7 @@ export default function Featured({ post }: { post: Post }) {
               className="inline-flex items-center gap-2 font-mono text-xs text-neutral-950 dark:text-white hover:text-primary transition-colors uppercase tracking-[1px] no-underline"
             >
               Read full article{" "}
-              <span className="text-primary font-sans">&rarr;</span>
+              <span className="text-primary">&rarr;</span>
             </Link>
           </div>
         </div>

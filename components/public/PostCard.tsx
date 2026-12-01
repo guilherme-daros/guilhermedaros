@@ -18,7 +18,7 @@ export default function PostCard({ post }: { post: Post }) {
           </Link>
           <span>{formatPostDate(post.published_at)}</span>
         </div>
-        <h3 className="text-lg font-medium text-neutral-950 dark:text-white mb-2 leading-snug">
+        <h3 className="font-mono text-base font-medium tracking-[-0.02em] text-neutral-950 dark:text-white mb-2 leading-snug">
           <Link
             href={`/post/${post.slug}`}
             className="hover:text-primary transition-colors no-underline"

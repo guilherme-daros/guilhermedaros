@@ -193,7 +193,7 @@ function AdminLayoutInner({
               <SidebarTrigger />
               <div
                 id="admin-page-title"
-                className="text-xl font-normal text-neutral-950 dark:text-white flex items-center gap-3"
+                className="font-mono text-base font-normal tracking-[-0.02em] text-neutral-950 dark:text-white flex items-center gap-3"
               >
                 {headerData.title}
               </div>

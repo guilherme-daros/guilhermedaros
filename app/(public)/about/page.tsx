@@ -16,7 +16,7 @@ export default async function AboutPage() {
           <div className="inline-block font-mono text-[12px] tracking-[1.92px] uppercase text-primary border border-primary rounded-[var(--radius)] px-4 py-[6px] mb-8">
             {"// About"}
           </div>
-          <h1 className="text-[48px] font-normal leading-[56px] tracking-[-1.5px] text-[var(--heading-color)] mb-6 max-[640px]:text-[28px] max-[640px]:leading-[34px]">
+          <h1 className="font-mono text-[42px] font-normal leading-[50px] tracking-[-1.2px] text-[var(--heading-color)] mb-6 max-[640px]:text-[26px] max-[640px]:leading-[32px]">
             Turning noise into signal
           </h1>
           <p className="text-muted-foreground">
@@ -44,7 +44,7 @@ export default async function AboutPage() {
       </header>
 
       <div className="py-12 border-b border-border last:border-b-0">
-        <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+        <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
           Who I am
         </h2>
         <div className="text-foreground text-[16px] leading-[26px] [&>p]:mb-4 [&>p:last-child]:mb-0">
@@ -70,7 +70,7 @@ export default async function AboutPage() {
       </div>
 
       <div className="py-12 border-b border-border last:border-b-0">
-        <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+        <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
           What this blog covers
         </h2>
         <div className="text-foreground text-[16px] leading-[26px]">
@@ -80,7 +80,7 @@ export default async function AboutPage() {
                 ◆
               </span>
               <div>
-                <h3 className="font-medium mb-1">System Analysis</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">System Analysis</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Deep dives into software architecture and technical systems
                   &mdash; costs, performance, scalability, and practical
@@ -93,7 +93,7 @@ export default async function AboutPage() {
                 ◆
               </span>
               <div>
-                <h3 className="font-medium mb-1">Product &amp; Strategy</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">Product &amp; Strategy</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Design patterns, clean code practices, and product-minded
                   engineering frameworks tailored to modern teams.
@@ -105,7 +105,7 @@ export default async function AboutPage() {
                 ◆
               </span>
               <div>
-                <h3 className="font-medium mb-1">Data Infrastructure</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">Data Infrastructure</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Pipelines, databases, real-time dynamics, and what they mean
                   for your application&apos;s performance.
@@ -117,7 +117,7 @@ export default async function AboutPage() {
                 ◆
               </span>
               <div>
-                <h3 className="font-medium mb-1">Technical Guides</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">Technical Guides</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Python tools, developer workflows, and automation for builders
                   who like to own their infrastructure.
@@ -129,7 +129,7 @@ export default async function AboutPage() {
       </div>
 
       <div className="py-12 border-b border-border last:border-b-0">
-        <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+        <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
           Background
         </h2>
         <div className="text-foreground text-[16px] leading-[26px]">
@@ -139,7 +139,7 @@ export default async function AboutPage() {
                 2024 &mdash;
               </span>
               <div>
-                <h3 className="font-medium mb-1">guilhermedaros.com.br</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">guilhermedaros.com.br</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Launched this blog to share independent research on technical
                   systems and software strategy.
@@ -151,7 +151,7 @@ export default async function AboutPage() {
                 2020 &mdash;
               </span>
               <div>
-                <h3 className="font-medium mb-1">Independent Builder</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">Independent Builder</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Full-time focus on technical architecture and systematic
                   product development using modern technology stacks.
@@ -163,7 +163,7 @@ export default async function AboutPage() {
                 2016 &mdash;
               </span>
               <div>
-                <h3 className="font-medium mb-1">Software Engineering</h3>
+                <h3 className="font-mono text-sm font-medium tracking-[-0.015em] mb-1">Software Engineering</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Built data systems and analytics platforms. Learned to think
                   in pipelines, distributions, and edge cases.
@@ -175,7 +175,7 @@ export default async function AboutPage() {
       </div>
 
       <div className="py-12 border-b border-border last:border-b-0">
-        <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+        <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
           Philosophy
         </h2>
         <div className="text-foreground text-[16px] leading-[26px]">
@@ -229,7 +229,7 @@ export default async function AboutPage() {
       </div>
 
       <div className="py-12 border-b border-border last:border-b-0">
-        <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+        <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
           Tools &amp; stack
         </h2>
         <div className="text-foreground text-[16px] leading-[26px]">
@@ -289,7 +289,7 @@ export default async function AboutPage() {
 
       {socialLinks.length > 0 && (
         <div className="py-12 border-b border-border last:border-b-0">
-          <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-6">
+          <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-6">
             Find me elsewhere
           </h2>
           <div className="flex gap-4 max-[640px]:flex-col">
@@ -315,7 +315,7 @@ export default async function AboutPage() {
 
       <div className="py-12 border-b-0">
         <div className="bg-surface border border-border rounded-[var(--radius)] p-12 text-center">
-          <h2 className="text-[24px] font-normal text-[var(--heading-color)] mb-4">
+          <h2 className="font-mono text-[20px] font-normal tracking-[-0.02em] text-[var(--heading-color)] mb-4">
             Want to get in touch?
           </h2>
           <p className="text-muted-foreground mb-6">
