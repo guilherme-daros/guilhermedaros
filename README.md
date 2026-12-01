@@ -1,54 +1,59 @@
 # Blog-JS
 
-A modern, full-stack blog platform built using **Next.js 15 (App Router)**, featuring a public-facing website and a secure administrative dashboard.
+A full-stack product & software engineering blog platform built with **Next.js 16 (App Router)**, **React 19**, **Prisma 7**, and **Tailwind CSS + shadcn/ui**, featuring a terminal-inspired public blog and a role-guarded administrative dashboard.
 
 ## 🚀 Key Features
 
-- **Public Blog**: Interactive interface for browsing, searching, and reading blog posts.
-- **Admin Dashboard**: Secure management system for posts, user accounts, messages, subscribers, and social links.
-- **Service Layer Architecture**: Clean separation of concerns with domain logic encapsulated in a dedicated service layer.
-- **Robust Authentication**: Session-based authentication with NextAuth.js, augmented with custom user roles.
-- **Data Validation & Sanitization**: Seamless validation with Zod and sanitization via Isomorphic DOMPurify to prevent XSS.
-- **Comprehensive Test Suite**: Over 110 unit and integration tests using Vitest and React Testing Library.
+- **Public Blog**: Browse, filter by topic, full-text search, and read technical articles with a live reading progress bar, table of contents, dynamic Open Graph cards, and debounced view telemetry.
+- **Admin Dashboard**: Manage posts, messages, newsletter subscribers, social links, and user accounts with strict `"admin"` vs read-only `"viewer"` role enforcement.
+- **Service Layer Architecture**: All domain queries, transactions, sanitization, and invariants live inside `lib/services/`.
+- **Security & Validation**: NextAuth JWT sessions, boundary Zod validation, server + client DOMPurify HTML sanitization, bounded per-entry IP rate limiting, and baseline security headers.
+- **Automated Verification**: Vitest + React Testing Library unit/integration suite, ESLint, TypeScript (`tsc --noEmit`), and GitHub Actions CI.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Framework**: Next.js 15 (App Router, Server Actions)
-- **Database ORM**: Prisma Client
-- **Database**: PostgreSQL (Dockerized for local development)
-- **Authentication**: NextAuth.js
-- **Validation**: Zod
-- **Styling**: CSS Modules
-- **Testing**: Vitest & React Testing Library
-- **Local Dev Tooling**: Docker, Bash scripts
+- **Framework**: Next.js 16 (App Router, Server Actions, `proxy.ts`)
+- **UI & Styling**: React 19, Tailwind CSS, Radix UI / shadcn primitives, Cursor Light & Midnight themes
+- **Database & ORM**: PostgreSQL 17 (Docker Compose locally) + Prisma 7 (`@prisma/adapter-pg`)
+- **Authentication**: NextAuth.js v4 (`CredentialsProvider`, JWT strategy)
+- **Validation & Sanitization**: Zod v4 & Isomorphic DOMPurify
+- **Testing**: Vitest 4 & React Testing Library
 
 ---
 
 ## 📁 Directory Structure
 
 ```text
-├── app/                  # Next.js App Router pages and layouts
-│   ├── (public)/         # Route group for all public-facing pages (e.g., blog, home)
-│   ├── admin/            # Route group for the admin dashboard (protected by middleware)
-│   ├── actions/          # Next.js Server Actions for data mutations (admin.ts, public.ts)
-│   └── login/            # Authentication login route
-├── components/           # Reusable React components
-│   ├── admin/            # Components specific to the admin interface
-│   ├── public/           # Components specific to the public interface
-│   └── ui/               # Shared, generic UI components (Button, Input, Card)
-├── lib/                  # Core configuration and business logic
-│   ├── services/         # Service layer housing domain-specific business logic (postService, etc.)
-│   ├── auth.ts           # NextAuth.js configuration
-│   └── prisma.ts         # Prisma client initialization
-├── prisma/               # Database schema and seed scripts
-│   ├── schema.prisma     # The central database schema definition
-│   └── seed.js           # Database seed script
-├── scripts/              # Utility scripts for development
-│   ├── dev.sh            # Local dev runner (starts Postgres in Docker, runs db push, runs dev server)
-│   └── sync-db.sh        # Database sync runner
-└── vitest.setup.ts       # Test environment and component mock configuration
+├── app/
+│   ├── (public)/         # Public pages, layout, and post/[slug] OG/Twitter images
+│   ├── admin/            # Protected admin dashboard routes
+│   ├── actions/          # Server Actions (admin.ts, public.ts)
+│   ├── api/auth/         # NextAuth route handler
+│   ├── login/            # Admin sign-in page
+│   ├── opengraph-image.tsx
+│   ├── robots.ts
+│   └── sitemap.ts
+├── components/
+│   ├── admin/            # Admin dashboard forms, tables, and modals
+│   ├── public/           # Public blog sections, cards, and article client widgets
+│   └── ui/               # Shared Tailwind / shadcn primitives
+├── lib/
+│   ├── services/         # Domain service layer (post, user, message, subscriber, social)
+│   ├── actionHelpers.ts  # Auth wrappers and Zod error formatting
+│   ├── auth.ts           # NextAuth configuration
+│   ├── prisma.ts         # Prisma singleton
+│   └── rateLimit.ts      # Bounded per-entry rate limiter
+├── prisma/
+│   └── schema.prisma     # PostgreSQL schema and indexes
+├── scripts/
+│   ├── build.mjs         # VERCEL-aware production build runner
+│   ├── dev.sh            # Local Docker Postgres + schema push + seed + dev server
+│   ├── seed.mjs          # Idempotent sample seed / JSON import + sequence sync
+│   └── sync-db.sh        # Production-to-local database clone utility
+├── proxy.ts              # Next.js 16 auth & admin-route proxy
+└── vitest.config.mts     # Vitest test runner configuration
 ```
 
 ---
@@ -57,49 +62,33 @@ A modern, full-stack blog platform built using **Next.js 15 (App Router)**, feat
 
 ### Prerequisites
 
-Ensure you have the following installed on your machine:
-- **Node.js** (v20+ recommended)
-- **Docker** and **Docker Compose**
-- **npm** (or your preferred package manager)
+- **Node.js** 20+ (22+ recommended)
+- **Docker** & **Docker Compose**
+- **npm**
 
 ### Local Development
 
-1. **Install Dependencies**:
+1. **Install dependencies**:
    ```bash
    npm install
    ```
 
-2. **Start the Development Environment**:
-   Run the local development runner script which spins up the PostgreSQL Docker container, synchronizes schemas, and starts the Next.js dev server:
+2. **Start the local environment**:
    ```bash
    npm run dev:local
    ```
-   *Note: This executes `./scripts/dev.sh` under the hood.*
+   This automatically creates `.env` from `.env.example` (if missing), starts the Docker PostgreSQL container, pushes the Prisma schema, seeds sample posts and default users (`admin` / `admin1234`, `viewer` / `viewer1234`) when empty, and launches `next dev`.
 
-3. **Synchronize Database**:
-   If you need to manually synchronize database schema migrations or state:
-   ```bash
-   npm run db:sync
-   ```
+### Useful Commands
 
-### Running Tests
-
-The codebase includes an extensive suite of unit and integration tests covering server actions, service layers, components, and routing pages.
-
-To execute tests via Vitest:
-```bash
-npm run test
-```
-
----
-
-## 🏗️ Architecture & Development Guidelines
-
-- **Service Layer Pattern**: Avoid placing heavy business logic directly inside Server Actions or page components. Encapsulate business rules inside `lib/services/`. Server actions should handle routing, request parsing, and Zod validations before passing sanitized data to the services.
-- **Form Validation**: Always define and validate schema types with **Zod** at boundaries (such as Server Actions) before initiating database calls or passing payloads to domain services.
-- **Authentication**: NextAuth handles user session state. Secure routes under `/admin/` are automatically protected via `middleware.ts`.
-- **Database Modifications**: When updating schemas:
-  1. Modify `prisma/schema.prisma`.
-  2. Sync your local database: `npx prisma db push`.
-  3. Ensure types are generated: `npx prisma generate` (automatically handled during `postinstall`).
-- **Styling**: Styled using CSS Modules (`*.module.css`) to prevent global style leakage. Keep generic, reusable elements inside `components/ui/`.
+| Command | Description |
+| :--- | :--- |
+| `npm run dev:local` | Starts Docker Postgres, syncs schema, seeds if empty, and runs `next dev`. |
+| `npm run dev` | Starts only the Next.js development server. |
+| `npm run db:push` | Pushes `prisma/schema.prisma` to `DATABASE_URL`. |
+| `npm run db:seed` | Seeds default users/posts (or imports `prisma/db_export.json` if present). |
+| `npm run db:sync -- <URL>` | Clones data from a remote PostgreSQL database into local Docker Postgres. |
+| `npm run typecheck` | Runs `tsc --noEmit`. |
+| `npm run lint` | Runs ESLint across the project. |
+| `npm run test` | Runs the Vitest unit & integration test suite. |
+| `npm run build` | Builds for production (automatically runs `prisma db push` first when `VERCEL=1`). |

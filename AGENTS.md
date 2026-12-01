@@ -6,15 +6,16 @@ This guide is designed for AI coding agents (such as Google Antigravity) and hum
 
 ## 🏗️ Project Architecture
 
-**Blog-JS** is a modern full-stack blog platform built with Next.js 15, React 19, and Prisma. It splits features into a public blog site and an admin dashboard.
+**Blog-JS** is a modern full-stack product & software engineering blog platform built with Next.js 16, React 19, Prisma 7, and Tailwind CSS. It splits features into a public blog site and an admin dashboard.
 
 ```mermaid
 graph TD
-    UI[React Components / Pages] -->|Invokes| SA[Server Actions]
+    UI[React Components / Pages] -->|Reads| Services[Service Layer]
+    UI -->|Mutations| SA[Server Actions]
     SA -->|Validates Input| Zod[Zod Schemas]
-    SA -->|Checks Auth| Auth[NextAuth Session Check]
-    SA -->|Delegates Logic| Services[Service Layer]
-    Services -->|Queries / Mutations| Prisma[Prisma Client]
+    SA -->|Checks Auth / Role| Auth[NextAuth + actionHelpers]
+    SA -->|Delegates Logic| Services
+    Services -->|Queries / Transactions| Prisma[Prisma Client]
     Prisma -->|Interacts| DB[(PostgreSQL)]
 ```
 
@@ -23,20 +24,20 @@ graph TD
 > [!IMPORTANT]
 > **Rule 1: Service Layer Pattern**
 > All core domain and business logic **MUST** reside inside the service layer (`./lib/services/`).
-> - **Do NOT** perform direct database queries (using `prisma.*`) or write complex business rules inside Server Actions or page components.
-> - **Server Actions** (`./app/actions/`) are only responsible for authentication checks, validation (via Zod), calling services, and executing route caching/redirection operations (`revalidatePath`, `redirect`).
+> - **Do NOT** perform direct database queries (using `prisma.*` or raw `pg.Pool`) or write complex business rules inside Server Actions, route handlers, or page components.
+> - **Server Actions** (`./app/actions/`) are only responsible for rate limiting, authentication/role checks (`lib/actionHelpers.ts`), validation (via Zod), calling services, and executing route caching/redirection operations (`revalidatePath`, `redirect`).
 
 > [!TIP]
 > **Rule 2: Boundary Validations**
-> Always define and validate payload types with **Zod** at entry points (like Server Actions or API routes) before invoking domain services.
+> Always define and validate payload types with **Zod** at entry points (like Server Actions or API routes) before invoking domain services, and format errors with `formatActionError`.
 
 > [!WARNING]
 > **Rule 3: Authentication and Authorization**
-> NextAuth handles authentication. Ensure any administrative route or action verifies that the user is authenticated and has the `"admin"` role using `getServerSession(authOptions)` and middleware protection.
+> NextAuth handles authentication (`lib/auth.ts`) and `proxy.ts` guards `/admin/:path*`. Administrative mutations **MUST** verify the `"admin"` role (`withAdminAction` / `withAdminActionState`); the `"viewer"` role is strictly read-only across the entire admin dashboard.
 
 > [!NOTE]
 > **Rule 4: Styling Conventions**
-> The project uses **Tailwind CSS** for layout, typography, and styling. Shared design system primitives reside under `./components/ui/` (e.g., `Button`, `Input`, `Card`, `label`, `textarea`, `select`, `alert`, `dialog`, `table`). Avoid creating legacy CSS Modules (`*.module.css`); compile all visual components using Tailwind's styling tokens and utility classes.
+> The project uses **Tailwind CSS** for layout, typography, and styling. Shared design system primitives reside under `./components/ui/` (e.g., `button`, `input`, `Card`, `Badge`, `label`, `textarea`, `select`, `alert`, `dialog`, `table`, `sidebar`). Avoid creating legacy CSS Modules (`*.module.css`); compile all visual components using Tailwind's styling tokens and utility classes.
 
 ---
 
@@ -45,21 +46,22 @@ graph TD
 For a quick reference of the codebase:
 
 *   **Database Schema & Seed**:
-    *   [`prisma/schema.prisma`](./prisma/schema.prisma) — Database models (Post, Subscriber, Message, SocialLink, User).
-    *   [`prisma/seed.js`](./prisma/seed.js) — Populates local development database with sample data.
+    *   [`prisma/schema.prisma`](./prisma/schema.prisma) — Database models and indexes (Post, Subscriber, Message, SocialLink, User).
+    *   [`scripts/seed.mjs`](./scripts/seed.mjs) — Populates local development database idempotently (or imports `prisma/db_export.json` and syncs sequences).
 *   **Service Layer (Domain Logic)**:
-    *   [`lib/services/postService.ts`](./lib/services/postService.ts) — Management of posts, slug lookups, and feature toggles.
-    *   [`lib/services/userService.ts`](./lib/services/userService.ts) — Authentication, password hashing, and user role lookups.
-    *   [`lib/services/messageService.ts`](./lib/services/messageService.ts) — User message collection and handling.
+    *   [`lib/services/postService.ts`](./lib/services/postService.ts) — Management of posts, HTML sanitization, safe PostgreSQL full-text search, pagination, blog metrics, view increments, and transactional feature toggles.
+    *   [`lib/services/userService.ts`](./lib/services/userService.ts) — Safe user projections (omitting `password_hash`), credential verification, password hashing, and safe user deletion.
+    *   [`lib/services/messageService.ts`](./lib/services/messageService.ts) — Contact message inbox queries and mutations.
     *   [`lib/services/subscriberService.ts`](./lib/services/subscriberService.ts) — Newsletter subscription operations.
     *   [`lib/services/socialService.ts`](./lib/services/socialService.ts) — Administration of social profile links.
 *   **Entrypoints & Handlers**:
-    *   [`app/actions/admin.ts`](./app/actions/admin.ts) — Server actions for managing administration functions.
-    *   [`app/actions/public.ts`](./app/actions/public.ts) — Public-facing form submission and post interaction actions.
+    *   [`app/actions/admin.ts`](./app/actions/admin.ts) — Admin-only server actions.
+    *   [`app/actions/public.ts`](./app/actions/public.ts) — Rate-limited public form submissions and post view tracking.
+    *   [`proxy.ts`](./proxy.ts) — Next.js 16 authentication & role-guard proxy for `/admin/:path*`.
 *   **Configuration**:
     *   [`lib/auth.ts`](./lib/auth.ts) — NextAuth.js handler setup.
     *   [`lib/prisma.ts`](./lib/prisma.ts) — Prisma Client initialization singleton.
-    *   [`next.config.ts`](./next.config.ts) — Next.js platform settings.
+    *   [`next.config.ts`](./next.config.ts) — Next.js settings, dev origins, and HTTP security headers.
 *   **UI Components & Shared Primitives**:
     *   [`components/ui/`](./components/ui) — Shared design system primitives built with Tailwind CSS.
 
@@ -71,21 +73,26 @@ Here is a list of commands you can use to develop, sync, and test:
 
 | Command | Script / Target | Description |
 | :--- | :--- | :--- |
-| **`npm install`** | Dependency Setup | Installs all Node modules and runs `prisma generate` post-install. |
-| **`npm run dev:local`** | [`scripts/dev.sh`](./scripts/dev.sh) | Starts Docker PostgreSQL, pushes database schema changes, seeds the database, and boots up the Next.js development server. |
-| **`npm run db:sync`** | [`scripts/sync-db.sh`](./scripts/sync-db.sh) | Synchronizes your local database schema with Prisma definition. |
-| **`npm run test`** | Vitest Runner | Runs the unit and integration test suite. |
+| **`npm install`** | Dependency Setup | Installs Node modules and runs `prisma generate` post-install. |
+| **`npm run dev:local`** | [`scripts/dev.sh`](./scripts/dev.sh) | Bootstraps `.env` if missing, starts Docker PostgreSQL, pushes schema, seeds sample data if empty, and starts Next.js dev server. |
+| **`npm run db:push`** | Prisma CLI | Pushes `prisma/schema.prisma` to the configured PostgreSQL database. |
+| **`npm run db:seed`** | [`scripts/seed.mjs`](./scripts/seed.mjs) | Runs the idempotent database seed script. |
+| **`npm run db:sync`** | [`scripts/sync-db.sh`](./scripts/sync-db.sh) | Clones a remote PostgreSQL database into local Docker PostgreSQL. |
+| **`npm run typecheck`** | TypeScript | Runs `tsc --noEmit`. |
 | **`npm run lint`** | ESLint | Lints code syntax and styling patterns. |
+| **`npm run test`** | Vitest Runner | Runs the unit and integration test suite. |
+| **`npm run build`** | [`scripts/build.mjs`](./scripts/build.mjs) | Runs `prisma db push` when `VERCEL=1` and builds the Next.js production bundle. |
 
 ---
 
 ## 🧪 Testing Guidelines
 
-This codebase uses **Vitest** and **React Testing Library** for testing. 
+This codebase uses **Vitest** and **React Testing Library** for testing.
 
 *   Tests are located within `__tests__` directories relative to their files (e.g., `./lib/services/__tests__/`, `./app/actions/__tests__/`).
-*   **Database Mocking**: Unit tests do not hit a live database. Database operations are mocked using `vitest-mock-extended` for `PrismaClient` (configured in [`vitest.setup.ts`](./vitest.setup.ts)).
-*   **Routing & Authentication Mocking**: `next/navigation` and `next-auth` are fully mocked in the test setup.
+*   **Service Mocking in Page/Action Tests**: Page and Server Action tests mock `./lib/services/*` directly rather than `prisma`.
+*   **Database Mocking in Service Tests**: Service unit tests do not hit a live database; database operations are mocked in [`vitest.setup.ts`](./vitest.setup.ts).
+*   **Routing & Authentication Mocking**: `next/navigation` and `next-auth` are mocked in [`vitest.setup.ts`](./vitest.setup.ts).
 *   **React 19 Hooks**: `useActionState` and `useTransition` are mocked in [`vitest.setup.ts`](./vitest.setup.ts) to enable offline testing without a full Next.js server environment.
 
-When writing or modifying tests, ensure that you mock relevant service responses instead of relying on actual database states. Run the test suite (`npm run test`) regularly to confirm updates did not break existing behavior.
+Always run `npm run typecheck`, `npm run lint`, and `npm run test` to confirm updates do not break static checks or existing behavior.
