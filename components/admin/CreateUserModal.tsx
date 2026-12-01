@@ -15,6 +15,40 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Alert } from "@/components/ui/alert";
 
+function extractUserErrorMessage(error: unknown): string {
+  const fallback =
+    "Failed to create user. Please check the inputs or if the username is taken.";
+  if (!(error instanceof Error) || !error.message) {
+    return fallback;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(error.message);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const formatted = parsed
+        .map((item: unknown) => {
+          if (typeof item === "object" && item !== null && "message" in item) {
+            const path =
+              "path" in item && Array.isArray(item.path)
+                ? item.path.join(".")
+                : "";
+            const msg = String((item as { message: unknown }).message);
+            return path ? `${path}: ${msg}` : msg;
+          }
+          return null;
+        })
+        .filter((val): val is string => Boolean(val))
+        .join(", ");
+
+      if (formatted) return formatted;
+    }
+  } catch {
+    // Non-JSON error string; use message directly
+  }
+
+  return error.message;
+}
+
 export default function CreateUserModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,18 +60,9 @@ export default function CreateUserModal() {
       setError(null);
       await createUser(formData);
       setIsOpen(false);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      let errMsg = e.message || "Failed to create user. Please check the inputs or if the username is taken.";
-      try {
-        const parsed = JSON.parse(errMsg);
-        if (Array.isArray(parsed) && parsed[0]?.message) {
-          errMsg = parsed.map((err: any) => `${err.path.join('.')}: ${err.message}`).join(", ");
-        }
-      } catch (parseError) {
-        // Not a JSON string, use original
-      }
-      setError(errMsg);
+      setError(extractUserErrorMessage(e));
     } finally {
       setIsSubmitting(false);
     }
@@ -51,9 +76,7 @@ export default function CreateUserModal() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button onClick={handleOpen}>
-          + New User
-        </Button>
+        <Button onClick={handleOpen}>+ New User</Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-[400px]">
@@ -83,18 +106,15 @@ export default function CreateUserModal() {
             id="password"
             name="password"
             label="Password"
-            placeholder="password"
+            placeholder="Minimum 8 characters"
             required
+            minLength={8}
             disabled={isSubmitting}
           />
 
           <div>
             <Label htmlFor="role">Role</Label>
-            <Select
-              id="role"
-              name="role"
-              disabled={isSubmitting}
-            >
+            <Select id="role" name="role" disabled={isSubmitting}>
               <option value="viewer">Viewer (read-only)</option>
               <option value="admin">Admin (full access)</option>
             </Select>

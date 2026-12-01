@@ -5,7 +5,10 @@ import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { AdminHeaderProvider, useAdminHeader } from "@/lib/contexts/AdminHeaderContext";
+import {
+  AdminHeaderProvider,
+  useAdminHeader,
+} from "@/lib/contexts/AdminHeaderContext";
 import {
   Sidebar,
   SidebarContent,
@@ -20,14 +23,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import {
-  LayoutDashboard,
-  FileText,
-  Mail,
-  Users,
-  Share2,
-  UserCog,
-} from "lucide-react";
 
 export default function AdminLayoutClient({
   children,
@@ -46,6 +41,9 @@ export default function AdminLayoutClient({
     </AdminHeaderProvider>
   );
 }
+
+const MENU_ITEM_CLASS =
+  "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary";
 
 function AdminLayoutInner({
   children,
@@ -68,7 +66,7 @@ function AdminLayoutInner({
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
-        <Sidebar className="border-r border-border bg-sidebar" collapsible="none">
+        <Sidebar className="border-r border-border bg-sidebar" collapsible="offcanvas">
           <SidebarHeader className="h-14 border-b border-border flex flex-row items-center justify-center px-6 p-0 shrink-0">
             <Link
               href="/"
@@ -86,9 +84,7 @@ function AdminLayoutInner({
                     <SidebarMenuButton
                       asChild
                       isActive={isLinkActive("/admin")}
-                      className={cn(
-                        "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                      )}
+                      className={cn(MENU_ITEM_CLASS)}
                     >
                       <Link href="/admin" className="flex items-center">
                         <span>Dashboard</span>
@@ -100,9 +96,7 @@ function AdminLayoutInner({
                     <SidebarMenuButton
                       asChild
                       isActive={isLinkActive("/admin/posts")}
-                      className={cn(
-                        "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                      )}
+                      className={cn(MENU_ITEM_CLASS)}
                     >
                       <Link href="/admin/posts" className="flex items-center">
                         <span>Posts</span>
@@ -114,9 +108,7 @@ function AdminLayoutInner({
                     <SidebarMenuButton
                       asChild
                       isActive={isLinkActive("/admin/messages")}
-                      className={cn(
-                        "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                      )}
+                      className={cn(MENU_ITEM_CLASS)}
                     >
                       <Link href="/admin/messages" className="flex items-center">
                         <span>Messages</span>
@@ -128,11 +120,12 @@ function AdminLayoutInner({
                     <SidebarMenuButton
                       asChild
                       isActive={isLinkActive("/admin/subscribers")}
-                      className={cn(
-                        "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                      )}
+                      className={cn(MENU_ITEM_CLASS)}
                     >
-                      <Link href="/admin/subscribers" className="flex items-center">
+                      <Link
+                        href="/admin/subscribers"
+                        className="flex items-center"
+                      >
                         <span>Subscribers</span>
                       </Link>
                     </SidebarMenuButton>
@@ -142,9 +135,7 @@ function AdminLayoutInner({
                     <SidebarMenuButton
                       asChild
                       isActive={isLinkActive("/admin/social")}
-                      className={cn(
-                        "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                      )}
+                      className={cn(MENU_ITEM_CLASS)}
                     >
                       <Link href="/admin/social" className="flex items-center">
                         <span>Social Links</span>
@@ -157,9 +148,7 @@ function AdminLayoutInner({
                       <SidebarMenuButton
                         asChild
                         isActive={isLinkActive("/admin/users")}
-                        className={cn(
-                          "font-mono text-xs uppercase tracking-[1.92px] px-6 py-[10px] h-auto rounded-none transition-all duration-150 text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:bg-panel data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:border-r-2 data-[active=true]:border-primary"
-                        )}
+                        className={cn(MENU_ITEM_CLASS)}
                       >
                         <Link href="/admin/users" className="flex items-center">
                           <span>Users</span>
@@ -177,9 +166,12 @@ function AdminLayoutInner({
               <span className="font-mono text-[10px] tracking-[1px] uppercase text-primary border border-[#ff6b00]/30 px-[6px] py-[1px] rounded-[var(--radius)]">
                 {role}
               </span>
-              <span className="font-mono text-xs text-neutral-950 dark:text-white truncate max-w-[80px]">{username}</span>
+              <span className="font-mono text-xs text-neutral-950 dark:text-white truncate max-w-[80px]">
+                {username}
+              </span>
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                type="button"
+                onClick={() => void signOut({ callbackUrl: "/" })}
                 className="font-mono text-[10px] text-muted-foreground no-underline ml-auto transition-colors duration-150 hover:text-destructive bg-transparent border-none cursor-pointer p-0 text-left"
               >
                 Logout
@@ -190,7 +182,7 @@ function AdminLayoutInner({
               href="/"
               className="font-mono text-[11px] text-muted-foreground no-underline p-4 px-6 transition-colors duration-150 hover:text-primary"
             >
-              ← Back to site
+              &larr; Back to site
             </Link>
           </SidebarFooter>
         </Sidebar>
@@ -199,7 +191,10 @@ function AdminLayoutInner({
           <header className="flex items-center justify-between px-8 max-[1024px]:px-4 h-14 border-b border-border bg-surface shrink-0">
             <div className="flex items-center gap-3">
               <SidebarTrigger />
-              <div id="admin-page-title" className="text-xl font-normal text-neutral-950 dark:text-white flex items-center gap-3">
+              <div
+                id="admin-page-title"
+                className="text-xl font-normal text-neutral-950 dark:text-white flex items-center gap-3"
+              >
                 {headerData.title}
               </div>
             </div>
@@ -210,7 +205,9 @@ function AdminLayoutInner({
               <ThemeToggle />
             </div>
           </header>
-          <div className="p-8 max-[1024px]:p-4 flex-1 overflow-y-auto overflow-x-hidden">{children}</div>
+          <div className="p-8 max-[1024px]:p-4 flex-1 overflow-y-auto overflow-x-hidden">
+            {children}
+          </div>
         </SidebarInset>
       </div>
     </SidebarProvider>

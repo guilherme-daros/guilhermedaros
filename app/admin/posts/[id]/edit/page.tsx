@@ -1,8 +1,9 @@
-import prisma from "@/lib/prisma";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { postService } from "@/lib/services/postService";
 import PostForm from "@/components/admin/PostForm";
-import { notFound } from "next/navigation";
-
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 
 export const metadata: Metadata = {
@@ -14,21 +15,26 @@ export default async function EditPostPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const session = await getServerSession(authOptions);
+  if (session?.user?.role !== "admin") {
+    redirect("/admin/posts");
+  }
 
-  const post = await prisma.post.findUnique({
-    where: { id: parseInt(id) },
-  });
+  const { id } = await params;
+  const postId = Number(id);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    notFound();
+  }
+
+  const [post, tags] = await Promise.all([
+    postService.getPostById(postId),
+    postService.getDistinctTags(),
+  ]);
 
   if (!post) {
     notFound();
   }
-
-  const tagsResult = await prisma.post.findMany({
-    select: { tag: true },
-    distinct: ["tag"],
-  });
-  const tags = tagsResult.map((t) => t.tag);
 
   return (
     <AdminPageLayout title="Edit Post" count={0} itemName="" action={null}>

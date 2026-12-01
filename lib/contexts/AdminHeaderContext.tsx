@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface AdminHeaderData {
   title: ReactNode;
@@ -9,11 +15,17 @@ interface AdminHeaderData {
 
 interface AdminHeaderContextType {
   headerData: AdminHeaderData;
-  setHeaderData: (data: AdminHeaderData) => void;
+  setHeaderData: React.Dispatch<React.SetStateAction<AdminHeaderData>>;
   isRealProvider?: boolean;
 }
 
-const AdminHeaderContext = createContext<AdminHeaderContextType | undefined>(undefined);
+const AdminHeaderContext = createContext<AdminHeaderContextType | undefined>(
+  undefined
+);
+
+const NOOP_SET_HEADER_DATA: React.Dispatch<
+  React.SetStateAction<AdminHeaderData>
+> = () => {};
 
 export function AdminHeaderProvider({ children }: { children: ReactNode }) {
   const [headerData, setHeaderData] = useState<AdminHeaderData>({
@@ -21,8 +33,13 @@ export function AdminHeaderProvider({ children }: { children: ReactNode }) {
     actions: null,
   });
 
+  const value = useMemo(
+    () => ({ headerData, setHeaderData, isRealProvider: true }),
+    [headerData]
+  );
+
   return (
-    <AdminHeaderContext.Provider value={{ headerData, setHeaderData, isRealProvider: true }}>
+    <AdminHeaderContext.Provider value={value}>
       {children}
     </AdminHeaderContext.Provider>
   );
@@ -36,7 +53,7 @@ export function useAdminHeader() {
         title: "Dashboard",
         actions: null,
       },
-      setHeaderData: () => {},
+      setHeaderData: NOOP_SET_HEADER_DATA,
       isRealProvider: false,
     };
   }

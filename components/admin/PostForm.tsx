@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useActionState } from "react";
+import type { Post } from "@prisma/client";
 import { createPost, updatePost } from "@/app/actions/admin";
-import { Post } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,10 +16,9 @@ export default function PostForm({
   post?: Post | null;
   tags: string[];
 }) {
-  const [slugEdited, setSlugEdited] = useState(!!post);
+  const [slugEdited, setSlugEdited] = useState(Boolean(post));
   const [slug, setSlug] = useState(post?.slug || "");
 
-  // Bind the id if we are updating
   const actionWithId = post ? updatePost.bind(null, post.id) : createPost;
 
   const [state, formAction, isPending] = useActionState(actionWithId, {
@@ -113,6 +112,19 @@ export default function PostForm({
           className="w-full"
         />
       </div>
+
+      <label className="font-mono text-xs text-muted-foreground inline-flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          id="is_featured"
+          name="is_featured"
+          value="1"
+          defaultChecked={Boolean(post?.is_featured)}
+          disabled={isPending}
+          className="accent-primary"
+        />
+        <span>Feature this post on the homepage</span>
+      </label>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="excerpt">Excerpt</Label>

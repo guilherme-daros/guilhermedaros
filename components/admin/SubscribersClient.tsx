@@ -122,7 +122,7 @@ export default function SubscribersClient({
               </td>
             )}
             <td className="mono">{sub.id}</td>
-            <td className="mono admin-table-primary">{sub.email}</td>
+            <td className="mono text-[var(--heading-color)]">{sub.email}</td>
             <td className="mono">
               {new Date(sub.subscribed_at).toISOString().slice(0, 10)}
             </td>

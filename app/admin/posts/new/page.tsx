@@ -1,7 +1,9 @@
-import prisma from "@/lib/prisma";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { postService } from "@/lib/services/postService";
 import PostForm from "@/components/admin/PostForm";
-
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 
 export const metadata: Metadata = {
@@ -9,11 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default async function NewPostPage() {
-  const tagsResult = await prisma.post.findMany({
-    select: { tag: true },
-    distinct: ["tag"],
-  });
-  const tags = tagsResult.map((t) => t.tag);
+  const session = await getServerSession(authOptions);
+  if (session?.user?.role !== "admin") {
+    redirect("/admin/posts");
+  }
+
+  const tags = await postService.getDistinctTags();
 
   return (
     <AdminPageLayout title="New Post" count={0} itemName="" action={null}>

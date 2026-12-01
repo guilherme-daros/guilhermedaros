@@ -1,9 +1,12 @@
-import prisma from "@/lib/prisma";
 import Link from "next/link";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { messageService } from "@/lib/services/messageService";
 import MessageItem from "@/components/admin/MessageItem";
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 import AdminTable from "@/components/admin/AdminTable";
+import type { PageSearchParams } from "@/types";
 
 export const metadata: Metadata = {
   title: "Messages — Terminal Admin",
@@ -12,14 +15,33 @@ export const metadata: Metadata = {
 export default async function AdminMessages({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: PageSearchParams;
 }) {
-  const { unread_first } = await searchParams;
+  const [{ unread_first }, session] = await Promise.all([
+    searchParams,
+    getServerSession(authOptions),
+  ]);
   const isUnreadFirst = unread_first === "1";
+  const isAdmin = session?.user?.role === "admin";
 
-  const messages = await prisma.message.findMany({
-    orderBy: isUnreadFirst ? [{ read: "asc" }, { id: "desc" }] : { id: "desc" },
+  const messages = await messageService.getMessages({
+    unreadFirst: isUnreadFirst,
   });
+
+  const headers = [
+    <th key="id">ID</th>,
+    <th style={{ width: "100%" }} key="sub">
+      Subject
+    </th>,
+    <th key="date">Date</th>,
+    ...(isAdmin
+      ? [
+          <th style={{ width: "80px" }} key="acts">
+            Actions
+          </th>,
+        ]
+      : []),
+  ];
 
   return (
     <AdminPageLayout
@@ -50,15 +72,10 @@ export default async function AdminMessages({
       <AdminTable
         isEmpty={messages.length === 0}
         emptyMessage="No messages yet."
-        headers={[
-          <th key="id">ID</th>,
-          <th style={{ width: "100%" }} key="sub">Subject</th>,
-          <th key="date">Date</th>,
-          <th style={{ width: "80px" }} key="acts">Actions</th>,
-        ]}
+        headers={headers}
       >
         {messages.map((msg) => (
-          <MessageItem key={msg.id} msg={msg} />
+          <MessageItem key={msg.id} msg={msg} isAdmin={isAdmin} />
         ))}
       </AdminTable>
     </AdminPageLayout>

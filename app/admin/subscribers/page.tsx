@@ -1,9 +1,7 @@
-import prisma from "@/lib/prisma";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import DeleteButton from "@/components/admin/DeleteButton";
-import { deleteSubscriber } from "@/app/actions/admin";
+import { subscriberService } from "@/lib/services/subscriberService";
 import SubscribersClient from "@/components/admin/SubscribersClient";
 
 export const metadata: Metadata = {
@@ -11,12 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSubscribers() {
-  const session = await getServerSession(authOptions);
-  const isAdmin = (session?.user as any)?.role === "admin";
-
-  const subscribers = await prisma.subscriber.findMany({
-    orderBy: { id: "desc" },
-  });
+  const [session, subscribers] = await Promise.all([
+    getServerSession(authOptions),
+    subscriberService.getAllSubscribers(),
+  ]);
+  const isAdmin = session?.user?.role === "admin";
 
   return <SubscribersClient subscribers={subscribers} isAdmin={isAdmin} />;
 }

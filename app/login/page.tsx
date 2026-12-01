@@ -1,8 +1,8 @@
-import { Metadata } from "next";
-import LoginForm from "@/components/admin/LoginForm";
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import LoginForm from "@/components/admin/LoginForm";
+import { authOptions } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Login — Terminal Admin",
@@ -16,8 +16,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="login-body">
+    <main className="min-h-screen w-full flex items-center justify-center bg-background px-6 py-12">
       <LoginForm />
-    </div>
+    </main>
   );
 }

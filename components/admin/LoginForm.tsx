@@ -41,7 +41,7 @@ export default function LoginForm() {
       <div className="font-mono text-sm font-medium text-neutral-950 dark:text-white tracking-[1.92px] uppercase text-center">
         Terminal<span className="text-primary">.</span>admin
       </div>
-      <div className="bg-surface border border-border rounded-[var(--radius)] p-4 px-5 font-mono text-[12px] leading-[20px]">
+      <div className="terminal-box bg-surface border border-border rounded-[var(--radius)] p-4 px-5 font-mono text-[12px] leading-[20px]">
         <div className="text-muted-foreground">$ ssh admin@terminal.blog</div>
         <div className="text-primary">Authentication required</div>
         <div>
@@ -77,22 +77,7 @@ export default function LoginForm() {
           disabled={loading}
         />
 
-        <label className="font-mono text-xs text-muted-foreground flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            name="remember"
-            value="1"
-            disabled={loading}
-            className="accent-primary"
-          />{" "}
-          Remember me for 30 days
-        </label>
-
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full mt-2"
-        >
+        <Button type="submit" disabled={loading} className="w-full mt-2">
           {loading ? "Signing in..." : "Sign in"}
         </Button>
       </form>
@@ -102,7 +87,7 @@ export default function LoginForm() {
         href="/"
         className="font-mono text-[11px] text-muted-foreground no-underline text-center transition-colors duration-150 hover:text-neutral-950 dark:hover:text-white"
       >
-        ← Back to site
+        &larr; Back to site
       </Button>
     </div>
   );
