@@ -20,6 +20,9 @@ model Post {
   published_at DateTime
   is_featured  Boolean  @default(false)
 
+  @@index([published_at(sort: Desc)])
+  @@index([tag])
+  @@index([is_featured])
   @@map("posts")
 }
 
@@ -40,15 +43,16 @@ model Message {
   read       Boolean  @default(false)
   created_at DateTime @default(now())
 
+  @@index([read, created_at(sort: Desc)])
   @@map("messages")
 }
 
 model SocialLink {
-  id         Int      @id @default(autoincrement())
+  id         Int    @id @default(autoincrement())
   platform   String
-  url        String   @default("#")
-  handle     String   @default("")
-  sort_order Int      @default(0)
+  url        String @default("#")
+  handle     String @default("")
+  sort_order Int    @default(0)
 
   @@map("social_links")
 }

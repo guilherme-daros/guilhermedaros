@@ -5,28 +5,40 @@ import { headers } from "next/headers";
  * Safe to call from any server action or route handler.
  */
 export async function getClientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "unknown"
-  );
+  try {
+    const h = await headers();
+    return (
+      h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      h.get("x-real-ip") ??
+      "unknown"
+    );
+  } catch {
+    return "unknown";
+  }
 }
 
 /**
- * Simple in-process sliding-window rate limiter.
+ * In-process fixed-window rate limiter with per-entry expiry and bounded store size.
  * Works per-deployment instance (no Redis required).
- * For multi-instance deployments use Upstash Redis instead.
  */
 
-type RateLimitEntry = { count: number; windowStart: number };
+type RateLimitEntry = { count: number; expiresAt: number };
+const MAX_STORE_SIZE = 5_000;
 const store = new Map<string, RateLimitEntry>();
 
-interface RateLimitOptions {
+export interface RateLimitOptions {
   /** Max number of requests allowed within the window */
   limit: number;
   /** Window size in milliseconds */
   windowMs: number;
+}
+
+function purgeExpired(now: number): void {
+  for (const [key, entry] of store.entries()) {
+    if (now >= entry.expiresAt) {
+      store.delete(key);
+    }
+  }
 }
 
 /**
@@ -36,29 +48,35 @@ export function isRateLimited(key: string, options: RateLimitOptions): boolean {
   const now = Date.now();
   const entry = store.get(key);
 
-  if (!entry || now - entry.windowStart > options.windowMs) {
-    // Start a fresh window
-    store.set(key, { count: 1, windowStart: now });
+  if (!entry || now >= entry.expiresAt) {
+    if (!entry && store.size >= MAX_STORE_SIZE) {
+      purgeExpired(now);
+      if (store.size >= MAX_STORE_SIZE) {
+        const oldestKey = store.keys().next().value;
+        if (oldestKey !== undefined) {
+          store.delete(oldestKey);
+        }
+      }
+    }
+    store.set(key, { count: 1, expiresAt: now + options.windowMs });
     return false;
   }
 
   entry.count += 1;
-
-  if (entry.count > options.limit) {
-    return true;
-  }
-
-  return false;
+  return entry.count > options.limit;
 }
 
-// Periodically clean up expired entries to prevent memory leaks
+/**
+ * Clears the rate-limit store (intended for unit tests).
+ */
+export function resetRateLimiter(): void {
+  store.clear();
+}
+
+// Periodically clean up expired entries to prevent memory growth
 if (typeof setInterval !== "undefined") {
-  setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of store.entries()) {
-      if (now - entry.windowStart > 60_000) {
-        store.delete(key);
-      }
-    }
+  const timer = setInterval(() => {
+    purgeExpired(Date.now());
   }, 60_000);
+  timer.unref?.();
 }

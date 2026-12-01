@@ -1,7 +1,7 @@
-import { NextAuthOptions } from "next-auth";
+import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import prisma from "@/lib/prisma";
-import bcrypt from "bcryptjs";
+import { userService } from "@/lib/services/userService";
+import { getClientIp, isRateLimited } from "@/lib/rateLimit";
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
@@ -17,31 +17,16 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        const ip = await getClientIp();
+        if (isRateLimited(`login:${ip}`, { limit: 10, windowMs: 15 * 60 * 1000 })) {
+          return null;
+        }
+
         try {
-          const user = await prisma.user.findUnique({
-            where: { username: credentials.username },
-          });
-
-          if (!user) {
-            console.log(`Auth failed: User not found - ${credentials.username}`);
-            return null;
-          }
-
-          const isPasswordValid = await bcrypt.compare(
-            credentials.password,
-            user.password_hash
+          return await userService.verifyCredentials(
+            credentials.username.trim(),
+            credentials.password
           );
-
-          if (!isPasswordValid) {
-            console.log(`Auth failed: Invalid password for ${credentials.username}`);
-            return null;
-          }
-
-          return {
-            id: user.id.toString(),
-            name: user.username,
-            role: user.role,
-          };
         } catch (error) {
           console.error("Auth error during authorize:", error);
           return null;
@@ -55,13 +40,15 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        token.id = user.id;
         token.role = user.role;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.role = token.role;
+        session.user.id = token.id ?? token.sub ?? "";
+        session.user.role = token.role ?? "viewer";
       }
       return session;
     },
