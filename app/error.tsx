@@ -18,10 +18,10 @@ export default function Error({
     <div className="max-w-[80rem] mx-auto px-6 pt-[120px] pb-20 text-center">
       <div className="terminal-box bg-background border border-border rounded-[var(--radius)] px-8 py-6 font-mono text-[13px] leading-[22px] text-left min-w-[320px] max-w-[560px] mx-auto mb-8">
         <div className="text-muted-foreground">
-          $ systemctl status terminal-blog
+          $ systemctl status guilhermedaros
         </div>
         <div className="text-primary">
-          ● terminal-blog.service - Terminal Blog
+          ● guilhermedaros.service - guilhermedaros.com.br
         </div>
         <div className="text-muted-foreground">   Loaded: loaded</div>
         <div className="text-destructive">

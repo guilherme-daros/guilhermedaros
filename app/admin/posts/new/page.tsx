@@ -7,7 +7,7 @@ import PostForm from "@/components/admin/PostForm";
 import AdminPageLayout from "@/components/admin/AdminPageLayout";
 
 export const metadata: Metadata = {
-  title: "New Post — Terminal Admin",
+  title: "New Post — guilhermedaros.admin",
 };
 
 export default async function NewPostPage() {

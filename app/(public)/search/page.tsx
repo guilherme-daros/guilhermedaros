@@ -11,7 +11,7 @@ export async function generateMetadata({
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
   return {
-    title: `Search${query ? ` "${query}"` : ""} — Terminal Blog`,
+    title: `Search${query ? ` "${query}"` : ""} — guilhermedaros.com.br`,
   };
 }
 

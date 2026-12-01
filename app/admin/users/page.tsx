@@ -11,7 +11,7 @@ import AdminTable from "@/components/admin/AdminTable";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
-  title: "Users — Terminal Admin",
+  title: "Users — guilhermedaros.admin",
 };
 
 export default async function AdminUsers() {

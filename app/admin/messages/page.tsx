@@ -9,7 +9,7 @@ import AdminTable from "@/components/admin/AdminTable";
 import type { PageSearchParams } from "@/types";
 
 export const metadata: Metadata = {
-  title: "Messages — Terminal Admin",
+  title: "Messages — guilhermedaros.admin",
 };
 
 export default async function AdminMessages({

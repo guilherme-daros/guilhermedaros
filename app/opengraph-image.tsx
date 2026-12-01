@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const alt = "Terminal Blog";
+export const alt = "guilhermedaros.com.br";
 export const size = {
   width: 1200,
   height: 630,
@@ -78,7 +78,7 @@ export default async function Image() {
             />
           </div>
           <div style={{ fontSize: "16px", color: "#7b88a1" }}>
-            guest@terminal-blog:~
+            guest@guilhermedaros:~
           </div>
         </div>
 
@@ -105,7 +105,7 @@ export default async function Image() {
 
           <div
             style={{
-              fontSize: "72px",
+              fontSize: "52px",
               fontWeight: 500,
               color: "#ffffff",
               display: "flex",
@@ -113,13 +113,15 @@ export default async function Image() {
               marginBottom: "16px",
             }}
           >
-            <span>Terminal</span>
+            <span>guilhermedaros</span>
             <span style={{ color: "#ff6b00" }}>.</span>
-            <span style={{ color: "#ff6b00" }}>blog</span>
+            <span>com</span>
+            <span style={{ color: "#ff6b00" }}>.</span>
+            <span>br</span>
             <div
               style={{
-                width: "24px",
-                height: "64px",
+                width: "20px",
+                height: "48px",
                 backgroundColor: "#ff6b00",
                 marginLeft: "16px",
               }}

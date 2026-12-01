@@ -5,7 +5,7 @@ import { subscriberService } from "@/lib/services/subscriberService";
 import SubscribersClient from "@/components/admin/SubscribersClient";
 
 export const metadata: Metadata = {
-  title: "Subscribers — Terminal Admin",
+  title: "Subscribers — guilhermedaros.admin",
 };
 
 export default async function AdminSubscribers() {

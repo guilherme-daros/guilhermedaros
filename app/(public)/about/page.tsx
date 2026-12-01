@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { socialService } from "@/lib/services/socialService";
 
 export const metadata: Metadata = {
-  title: "About — Terminal Blog",
+  title: "About — guilhermedaros.com.br",
 };
 
 export default async function AboutPage() {
@@ -27,7 +27,7 @@ export default async function AboutPage() {
         <div>
           <div className="terminal-box bg-background border border-border rounded-[var(--radius)] px-8 py-6 font-mono text-[12px] leading-[20px] text-left min-w-[280px]">
             <div className="text-muted-foreground">$ whoami</div>
-            <div className="text-[var(--heading-color)]">terminal</div>
+            <div className="text-[var(--heading-color)]">guilhermedaros</div>
             <div className="text-muted-foreground">$ cat role.txt</div>
             <div className="text-[var(--chart-green)]">
               engineer / analyst / builder
@@ -139,7 +139,7 @@ export default async function AboutPage() {
                 2024 &mdash;
               </span>
               <div>
-                <h3 className="font-medium mb-1">Terminal Blog</h3>
+                <h3 className="font-medium mb-1">guilhermedaros.com.br</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Launched this blog to share independent research on technical
                   systems and software strategy.

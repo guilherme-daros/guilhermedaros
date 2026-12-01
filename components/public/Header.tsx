@@ -17,7 +17,7 @@ export default function Header() {
           href="/"
           className="font-mono text-sm font-medium text-neutral-950 dark:text-white no-underline tracking-[1.92px] uppercase order-0 max-[820px]:flex-1"
         >
-          Terminal<span className="text-primary">.</span>blog
+          guilhermedaros<span className="text-primary">.</span>com<span className="text-primary">.</span>br
         </Link>
         <nav className="order-0 max-[820px]:order-2 max-[820px]:w-full">
           <ul className="flex gap-8 list-none max-[820px]:justify-center max-[820px]:gap-6 p-0 m-0">

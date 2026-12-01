@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { postService } from "@/lib/services/postService";
 
-export const alt = "Terminal Blog Post";
+export const alt = "guilhermedaros.com.br — Article";
 export const size = {
   width: 1200,
   height: 630,
@@ -90,7 +90,7 @@ export default async function Image({
             />
           </div>
           <div style={{ fontSize: "16px", color: "#7b88a1" }}>
-            guest@terminal-blog:~/posts
+            guest@guilhermedaros:~/posts
           </div>
         </div>
 

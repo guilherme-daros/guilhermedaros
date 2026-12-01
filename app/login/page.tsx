@@ -5,7 +5,7 @@ import LoginForm from "@/components/admin/LoginForm";
 import { authOptions } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Login — Terminal Admin",
+  title: "Login — guilhermedaros.admin",
 };
 
 export default async function LoginPage() {

@@ -6,7 +6,7 @@ import { subscriberService } from "@/lib/services/subscriberService";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
-  title: "Dashboard — Terminal Admin",
+  title: "Dashboard — guilhermedaros.admin",
 };
 
 export default async function AdminDashboard() {

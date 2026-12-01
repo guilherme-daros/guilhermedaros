@@ -9,7 +9,7 @@ import AdminTable from "@/components/admin/AdminTable";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
-  title: "Posts — Terminal Admin",
+  title: "Posts — guilhermedaros.admin",
 };
 
 export default async function AdminPosts() {

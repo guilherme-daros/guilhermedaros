@@ -3,7 +3,7 @@ import { socialService } from "@/lib/services/socialService";
 import ContactForm from "@/components/public/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact — Terminal Blog",
+  title: "Contact — guilhermedaros.com.br",
 };
 
 export default async function ContactPage() {
@@ -39,10 +39,10 @@ export default async function ContactPage() {
               Prefer email? Write to me directly at:
             </p>
             <a
-              href="mailto:hello@terminal.blog"
+              href="mailto:contato@guilhermedaros.com.br"
               className="font-mono text-[14px] text-primary no-underline border-b border-primary/30 transition-colors duration-200 hover:border-primary"
             >
-              hello@terminal.blog
+              contato@guilhermedaros.com.br
             </a>
           </div>
 

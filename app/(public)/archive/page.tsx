@@ -5,7 +5,7 @@ import PostRow from "@/components/public/PostRow";
 import type { PageSearchParams } from "@/types";
 
 export const metadata: Metadata = {
-  title: "Archive — Terminal Blog",
+  title: "Archive — guilhermedaros.com.br",
 };
 
 export default async function ArchivePage({

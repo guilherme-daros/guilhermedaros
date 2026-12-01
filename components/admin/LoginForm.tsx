@@ -39,10 +39,10 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-[400px] flex flex-col gap-6">
       <div className="font-mono text-sm font-medium text-neutral-950 dark:text-white tracking-[1.92px] uppercase text-center">
-        Terminal<span className="text-primary">.</span>admin
+        guilhermedaros<span className="text-primary">.</span>admin
       </div>
       <div className="terminal-box bg-surface border border-border rounded-[var(--radius)] p-4 px-5 font-mono text-[12px] leading-[20px]">
-        <div className="text-muted-foreground">$ ssh admin@terminal.blog</div>
+        <div className="text-muted-foreground">$ ssh admin@guilhermedaros.com.br</div>
         <div className="text-primary">Authentication required</div>
         <div>
           <span className="text-muted-foreground">$</span>{" "}

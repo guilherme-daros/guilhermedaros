@@ -7,7 +7,7 @@ import AdminPageLayout from "@/components/admin/AdminPageLayout";
 import AdminTable from "@/components/admin/AdminTable";
 
 export const metadata: Metadata = {
-  title: "Social Links — Terminal Admin",
+  title: "Social Links — guilhermedaros.admin",
 };
 
 export default async function AdminSocialLinks() {

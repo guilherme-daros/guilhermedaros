@@ -21,7 +21,7 @@ export async function generateMetadata({
   const post = await postService.getPostBySlug(slug);
   if (!post) return {};
   return {
-    title: `${post.title} — Terminal Blog`,
+    title: `${post.title} — guilhermedaros.com.br`,
     description: post.excerpt,
   };
 }

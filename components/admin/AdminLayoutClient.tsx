@@ -72,7 +72,7 @@ function AdminLayoutInner({
               href="/"
               className="font-mono text-sm font-medium text-neutral-950 dark:text-white no-underline tracking-[1.92px] uppercase flex items-center"
             >
-              Terminal<span className="text-primary">.</span>admin
+              guilhermedaros<span className="text-primary">.</span>admin
             </Link>
           </SidebarHeader>
 

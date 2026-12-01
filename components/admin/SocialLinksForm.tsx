@@ -182,7 +182,7 @@ export default function SocialLinksForm({
                     onChange={(e) =>
                       handleChange(link._rowId, "handle", e.target.value)
                     }
-                    placeholder="e.g. @terminal"
+                    placeholder="e.g. @guilhermedaros"
                     disabled={isPending}
                     className={inputClass}
                   />
