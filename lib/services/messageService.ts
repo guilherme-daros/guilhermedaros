@@ -7,6 +7,27 @@ export const messageService = {
     });
   },
 
+  async getMessages(options?: { unreadFirst?: boolean }) {
+    return prisma.message.findMany({
+      orderBy: options?.unreadFirst
+        ? [{ read: "asc" }, { id: "desc" }]
+        : { id: "desc" },
+    });
+  },
+
+  async getDashboardMessageSummary() {
+    const [count, unreadCount, recent] = await Promise.all([
+      prisma.message.count(),
+      prisma.message.count({ where: { read: false } }),
+      prisma.message.findMany({
+        orderBy: { id: "desc" },
+        take: 5,
+      }),
+    ]);
+
+    return { count, unreadCount, recent };
+  },
+
   async markAsRead(id: number) {
     return prisma.message.update({
       where: { id },
@@ -20,7 +41,12 @@ export const messageService = {
     });
   },
 
-  async createMessage(data: { name: string, email: string, subject: string, message: string }) {
+  async createMessage(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) {
     return prisma.message.create({
       data: {
         body: data.message,
@@ -30,5 +56,5 @@ export const messageService = {
         read: false,
       },
     });
-  }
+  },
 };

@@ -7,6 +7,10 @@ export const subscriberService = {
     });
   },
 
+  async getSubscriberCount() {
+    return prisma.subscriber.count();
+  },
+
   async deleteSubscriber(id: number) {
     return prisma.subscriber.delete({
       where: { id },
@@ -23,7 +27,7 @@ export const subscriberService = {
 
   async addSubscriber(email: string) {
     return prisma.subscriber.create({
-      data: { email },
+      data: { email: email.trim().toLowerCase() },
     });
-  }
+  },
 };
