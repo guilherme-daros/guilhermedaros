@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Post } from "@prisma/client";
+import type { Post } from "@prisma/client";
 import { Badge } from "@/components/ui/Badge";
+import { formatPostDate } from "@/lib/format";
 
 export default function PostCard({ post }: { post: Post }) {
   const isTrendUp = post.reads_trend === "up";
@@ -9,15 +10,19 @@ export default function PostCard({ post }: { post: Post }) {
     <article className="post-card flex flex-col justify-between p-6 bg-surface border border-border rounded-[var(--radius)] hover:border-zinc-700 transition-all duration-200 h-full">
       <div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground font-mono mb-4">
-          <Link href={`/archive?tag=${post.tag}`} className="no-underline">
-            <Badge variant="primary">
-              {post.tag}
-            </Badge>
+          <Link
+            href={`/archive?${new URLSearchParams({ tag: post.tag }).toString()}`}
+            className="no-underline"
+          >
+            <Badge variant="primary">{post.tag}</Badge>
           </Link>
-          <span>{new Date(post.published_at).toLocaleDateString()}</span>
+          <span>{formatPostDate(post.published_at)}</span>
         </div>
         <h3 className="text-lg font-medium text-neutral-950 dark:text-white mb-2 leading-snug">
-          <Link href={`/post/${post.slug}`} className="hover:text-primary transition-colors no-underline">
+          <Link
+            href={`/post/${post.slug}`}
+            className="hover:text-primary transition-colors no-underline"
+          >
             {post.title}
           </Link>
         </h3>

@@ -1,11 +1,12 @@
-import Link from "next/link";
-import prisma from "@/lib/prisma";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { postService } from "@/lib/services/postService";
+import PostRow from "@/components/public/PostRow";
+import type { PageSearchParams } from "@/types";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: PageSearchParams;
 }): Promise<Metadata> {
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
@@ -17,90 +18,53 @@ export async function generateMetadata({
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  searchParams: PageSearchParams;
 }) {
   const { q } = await searchParams;
-  const query = typeof q === "string" ? q : "";
+  const query = typeof q === "string" ? q.trim() : "";
 
-  let results: any[] = [];
-  if (query) {
-    // Format query for Postgres to search for any of the words
-    const searchQuery = query.trim().split(/\s+/).join(' | ');
-
-    results = await prisma.post.findMany({
-      where: {
-        OR: [
-          { title: { search: searchQuery } },
-          { excerpt: { search: searchQuery } },
-          { content: { search: searchQuery } },
-        ],
-      },
-      orderBy: { id: "desc" },
-    });
-  }
+  const results = query ? await postService.searchPosts(query) : [];
 
   return (
-    <section className="max-w-[80rem] mx-auto px-6 pt-[100px] pb-20 max-[820px]:pt-[120px]">
+    <section className="max-w-[960px] mx-auto px-6 pt-[100px] pb-20 max-[820px]:pt-[120px]">
       <header className="mb-8">
-        <form className="flex gap-0 mb-4 max-[640px]:flex-col" action="/search" method="GET">
+        <form
+          className="flex gap-2 mb-4 max-[640px]:flex-col"
+          action="/search"
+          method="GET"
+        >
           <input
             type="text"
             name="q"
             defaultValue={query}
             placeholder="Search posts..."
+            aria-label="Search posts"
             autoFocus
+            className="font-mono text-sm text-foreground bg-background border border-border rounded-[var(--radius)] px-4 h-12 flex-1 outline-none transition-colors duration-200 focus:border-primary placeholder:text-muted-foreground"
           />
-          <button type="submit" className="font-mono text-[12px] font-normal leading-[18px] tracking-[1.92px] uppercase no-underline inline-flex items-center justify-center px-7 py-3 rounded-[var(--radius)] cursor-pointer transition-all duration-200 bg-primary text-white border border-primary hover:bg-[#e05e00] hover:border-[#e05e00]">
+          <button
+            type="submit"
+            className="font-mono text-[12px] font-normal leading-[18px] tracking-[1.92px] uppercase no-underline inline-flex items-center justify-center px-7 h-12 rounded-[var(--radius)] cursor-pointer transition-all duration-200 bg-primary text-white border border-primary hover:bg-[#e05e00] hover:border-[#e05e00]"
+          >
             Search
           </button>
         </form>
         {query && (
           <p className="font-mono text-[12px] text-muted-foreground">
-            {results.length} result{results.length !== 1 ? "s" : ""} for "
-            {query}"
+            {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;
+            {query}&rdquo;
           </p>
         )}
       </header>
 
       {results.length > 0 ? (
         <div className="flex flex-col">
-          {results.map((post) => {
-            const date = new Date(post.published_at);
-            return (
-              <Link
-                key={post.id}
-                href={`/post/${post.slug}`}
-                className="group flex items-center gap-8 py-6 border-b border-border no-underline transition-colors duration-150 first:border-t-0 hover:bg-surface hover:-mx-4 hover:px-4 hover:rounded-[var(--radius)] max-[640px]:gap-4"
-              >
-                <div className="shrink-0 w-12 text-center">
-                  <span className="block font-mono text-[10px] tracking-[1.2px] uppercase text-primary">
-                    {date.toLocaleString("default", { month: "short" })}
-                  </span>
-                  <span className="block font-mono text-[22px] font-medium text-[var(--heading-color)] leading-[1.2]">
-                    {date.toLocaleString("default", { day: "2-digit" })}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0 [&>p]:whitespace-nowrap [&>p]:overflow-hidden [&>p]:text-ellipsis max-[640px]:[&>p]:whitespace-normal">
-                  <div className="font-mono text-[12px] tracking-[-0.24px] flex items-center gap-2 mb-1">
-                    <span className="text-foreground uppercase text-[10px] tracking-[1.2px] [&>.bracket]:text-primary">
-                      <span className="bracket">[</span> {post.tag}{" "}
-                      <span className="bracket">]</span>
-                    </span>
-                    <span className="text-muted-foreground">—</span>
-                    <span className="text-muted-foreground">
-                      {post.read_time} min read
-                    </span>
-                  </div>
-                  <h3>{post.title}</h3>
-                  <p>{post.excerpt}</p>
-                </div>
-                <div className="shrink-0 font-mono text-[16px] text-muted-foreground transition-all duration-200 group-hover:text-primary group-hover:translate-x-1">→</div>
-              </Link>
-            );
-          })}
+          {results.map((post) => (
+            <PostRow key={post.id} post={post} />
+          ))}
         </div>
       ) : query ? (
-        <p className="admin-empty" style={{color: "var(--muted-foreground)"}}>
+        <p className="font-mono text-sm text-muted-foreground py-8">
           No posts match your search. Try different keywords.
         </p>
       ) : null}

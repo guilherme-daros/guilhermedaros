@@ -82,6 +82,7 @@ h1, h2, h3, h4, h5, h6, strong {
   color: var(--heading-color);
 }
 
+.cursor-blink,
 .terminal-box .cursor-blink {
   display: inline-block;
   width: 8px;

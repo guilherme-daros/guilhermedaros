@@ -1,4 +1,6 @@
-export default function Footer({ socialLinks }: { socialLinks: any[] }) {
+import type { SocialLink } from "@prisma/client";
+
+export default function Footer({ socialLinks }: { socialLinks: SocialLink[] }) {
   return (
     <footer className="border-t border-border py-8 px-6">
       <div className="max-w-[80rem] mx-auto flex justify-between items-center max-[640px]:flex-col max-[640px]:gap-4">

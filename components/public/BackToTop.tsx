@@ -10,7 +10,7 @@ export default function BackToTop() {
       setIsVisible(window.scrollY > 400);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -19,6 +19,9 @@ export default function BackToTop() {
   return (
     <button
       id="back-to-top"
+      type="button"
+      aria-label="Back to top ↑"
+      title="Back to top"
       className="fixed bottom-6 right-6 z-50 bg-surface border border-border text-muted-foreground hover:text-neutral-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-700 rounded-[var(--radius)] w-10 h-10 flex items-center justify-center cursor-pointer transition-all duration-200"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >

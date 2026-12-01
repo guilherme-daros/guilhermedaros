@@ -1,5 +1,6 @@
-import Link from"next/link";
-import type { Post } from"@prisma/client";
+import Link from "next/link";
+import type { Post } from "@prisma/client";
+import { formatPostDayTwoDigit, formatPostMonthShort } from "@/lib/format";
 
 interface PostRowProps {
   post: Post;
@@ -9,33 +10,42 @@ interface PostRowProps {
  * Shared post list row used by Archive and Search pages.
  */
 export default function PostRow({ post }: PostRowProps) {
-  const date = new Date(post.published_at);
-
   return (
-    <Link href={`/post/${post.slug}`} className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-item">
-      <div className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-item-date">
-        <span className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-month">
-          {date.toLocaleString("default", { month:"short" })}
+    <Link
+      href={`/post/${post.slug}`}
+      className="group flex items-center gap-8 py-6 border-b border-border no-underline transition-colors duration-150 first:border-t-0 hover:bg-surface hover:-mx-4 hover:px-4 hover:rounded-[var(--radius)] max-[640px]:gap-4"
+    >
+      <div className="shrink-0 w-12 text-center">
+        <span className="block font-mono text-[10px] tracking-[1.2px] uppercase text-primary">
+          {formatPostMonthShort(post.published_at)}
         </span>
-        <span className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-day">
-          {date.toLocaleString("default", { day:"2-digit" })}
+        <span className="block font-mono text-[22px] font-medium text-[var(--heading-color)] leading-[1.2]">
+          {formatPostDayTwoDigit(post.published_at)}
         </span>
       </div>
 
-      <div className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-item-body">
-        <div className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-item-meta">
-          <span className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-category">
-            <span className="bracket">[</span> {post.tag}{""}
-            <span className="bracket">]</span>
+      <div className="flex-1 min-w-0">
+        <div className="font-mono text-[12px] tracking-[-0.24px] flex items-center gap-2 mb-1">
+          <span className="text-foreground uppercase text-[10px] tracking-[1.2px]">
+            <span className="text-primary">[</span> {post.tag}{" "}
+            <span className="text-primary">]</span>
           </span>
-          <span className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-separator">—</span>
-          <span className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-readtime">{post.read_time} min read</span>
+          <span className="text-muted-foreground">&mdash;</span>
+          <span className="text-muted-foreground">
+            {post.read_time} min read
+          </span>
         </div>
-        <h3>{post.title}</h3>
-        <p>{post.excerpt}</p>
+        <h3 className="text-base font-medium text-[var(--heading-color)] mb-0.5 truncate">
+          {post.title}
+        </h3>
+        <p className="text-sm text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis max-[640px]:whitespace-normal">
+          {post.excerpt}
+        </p>
       </div>
 
-      <div className="max-w-[960px] mx-auto px-6 pt-[80px] pb-20 max-[820px]:pt-[120px]-item-arrow">→</div>
+      <div className="shrink-0 font-mono text-[16px] text-muted-foreground transition-all duration-200 group-hover:text-primary group-hover:translate-x-1">
+        &rarr;
+      </div>
     </Link>
   );
 }

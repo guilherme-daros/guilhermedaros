@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import { socialService } from "@/lib/services/socialService";
 import Header from "@/components/public/Header";
 import Footer from "@/components/public/Footer";
 import BackToTop from "@/components/public/BackToTop";
@@ -8,9 +8,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const socialLinks = await prisma.socialLink.findMany({
-    orderBy: { sort_order: "asc" },
-  });
+  const socialLinks = await socialService.getAllSocialLinks();
 
   return (
     <>

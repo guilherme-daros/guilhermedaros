@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import fs from "fs";
-import path from "path";
-import pg from "pg";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { postService } from "@/lib/services/postService";
 
 export const alt = "Terminal Blog Post";
 export const size = {
@@ -10,44 +10,32 @@ export const size = {
 };
 export const contentType = "image/png";
 
-type Post = {
-  title: string;
-  slug: string;
-  excerpt: string | null;
-  read_time: number | null;
-  reads: number | null;
-  tag: string | null;
-};
+let cachedFontPromise: Promise<Buffer> | null = null;
 
-async function getPost(slug: string): Promise<Post | null> {
-  const connectionString = process.env.DATABASE_URL?.replace(
-    "sslmode=require",
-    "sslmode=require&uselibpqcompat=true"
-  );
-  const pool = new pg.Pool({ connectionString });
-  try {
-    const result = await pool.query<Post>(
-      `SELECT title, slug, excerpt, read_time, reads, tag
-       FROM posts WHERE slug = $1 LIMIT 1`,
-      [slug]
+function getJetBrainsMonoFont(): Promise<Buffer> {
+  if (!cachedFontPromise) {
+    const fontPath = path.join(
+      process.cwd(),
+      "public/fonts/JetBrainsMono-Regular.ttf"
     );
-    return result.rows[0] ?? null;
-  } finally {
-    await pool.end();
+    cachedFontPromise = readFile(fontPath);
   }
+  return cachedFontPromise;
 }
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const post = await postService.getPostBySlug(slug);
 
   if (!post) {
     return new Response("Not Found", { status: 404 });
   }
 
-  const fontData = fs.readFileSync(
-    path.join(process.cwd(), "public/fonts/JetBrainsMono-Regular.ttf")
-  );
+  const fontData = await getJetBrainsMonoFont();
 
   return new ImageResponse(
     (
@@ -65,7 +53,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           position: "relative",
         }}
       >
-        {/* Terminal Header */}
         <div
           style={{
             display: "flex",
@@ -77,20 +64,57 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           }}
         >
           <div style={{ display: "flex", gap: "8px", marginRight: "20px" }}>
-            <div style={{ width: "12px", height: "12px", borderRadius: "50%", backgroundColor: "#bf616a" }} />
-            <div style={{ width: "12px", height: "12px", borderRadius: "50%", backgroundColor: "#ebcb8b" }} />
-            <div style={{ width: "12px", height: "12px", borderRadius: "50%", backgroundColor: "#a3be8c" }} />
+            <div
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "50%",
+                backgroundColor: "#bf616a",
+              }}
+            />
+            <div
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "50%",
+                backgroundColor: "#ebcb8b",
+              }}
+            />
+            <div
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "50%",
+                backgroundColor: "#a3be8c",
+              }}
+            />
           </div>
           <div style={{ fontSize: "16px", color: "#7b88a1" }}>
             guest@terminal-blog:~/posts
           </div>
         </div>
 
-        {/* Content */}
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", fontSize: "24px", color: "#7b88a1", marginBottom: "20px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              fontSize: "24px",
+              color: "#7b88a1",
+              marginBottom: "20px",
+            }}
+          >
             <span style={{ color: "#ff6b00", marginRight: "12px" }}>$</span>
-            <span>cat {post.tag || "tech"}/{post.slug}.md</span>
+            <span>
+              cat {post.tag || "tech"}/{post.slug}.md
+            </span>
           </div>
 
           <div
@@ -107,7 +131,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             {post.title}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", fontSize: "20px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              fontSize: "20px",
+            }}
+          >
             <span style={{ color: "#ff6b00", marginRight: "10px" }}>▶</span>
             <span
               style={{
@@ -123,7 +153,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
         </div>
 
-        {/* Footer */}
         <div
           style={{
             display: "flex",
