@@ -7,7 +7,7 @@ vi.mock("next/font/google", () => ({
 }));
 
 describe("RootLayout", () => {
-  it("renders html with dark default and hoistable theme-init script in head", () => {
+  it("renders html with dark default and hoistable theme-init script without manual head override", () => {
     const Layout = RootLayout({
       children: <div data-testid="child">Test</div>,
     });
@@ -17,14 +17,11 @@ describe("RootLayout", () => {
     expect(Layout.props.className).toContain("mock-mono");
     expect(Layout.props.className).toContain("dark");
 
-    const head = Layout.props.children[0];
-    const body = Layout.props.children[1];
-    expect(head.type).toBe("head");
-    expect(head.props.children.type).toBe("script");
-    expect(head.props.children.props.src).toBe("/theme-init.js");
-    expect(head.props.children.props.async).toBe(true);
-
+    const body = Layout.props.children;
     expect(body.type).toBe("body");
-    expect(body.props.children[0].props["data-testid"]).toBe("child");
+    expect(body.props.children[0].type).toBe("script");
+    expect(body.props.children[0].props.src).toBe("/theme-init.js");
+    expect(body.props.children[0].props.async).toBe(true);
+    expect(body.props.children[1].props["data-testid"]).toBe("child");
   });
 });

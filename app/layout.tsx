@@ -15,11 +15,28 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.guilhermedaros.com.br"
   ),
-  title: "guilhermedaros.com.br",
+  title: {
+    default: "guilhermedaros.com.br",
+    template: "%s",
+  },
+  applicationName: "guilhermedaros.com.br",
   description:
     "Engineering products, software architecture, and technical systems.",
+  openGraph: {
+    title: "guilhermedaros.com.br",
+    description:
+      "Engineering products, software architecture, and technical systems.",
+    siteName: "guilhermedaros.com.br",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "guilhermedaros.com.br",
+    description:
+      "Engineering products, software architecture, and technical systems.",
+  },
 };
 
 export default function RootLayout({
@@ -34,10 +51,8 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <head>
-        <script src="/theme-init.js" async />
-      </head>
       <body>
+        <script src="/theme-init.js" async />
         {children}
         <SpeedInsights />
       </body>
