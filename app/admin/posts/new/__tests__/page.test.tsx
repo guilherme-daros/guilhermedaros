@@ -1,45 +1,62 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import NewPostPage from '../page';
-import prisma from '@/lib/prisma';
+import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import NewPostPage from "../page";
+import { postService } from "@/lib/services/postService";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 
-vi.mock('@/lib/prisma', () => ({
-  default: {
-    post: {
-      findMany: vi.fn(),
-    },
+vi.mock("@/lib/services/postService", () => ({
+  postService: {
+    getDistinctTags: vi.fn(),
   },
 }));
 
-vi.mock('@/components/admin/PostForm', () => ({
-  default: ({ tags }: any) => (
-    <div data-testid="post-form">
-      Tags: {tags.join(', ')}
-    </div>
+vi.mock("next-auth", () => ({
+  getServerSession: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn().mockImplementation((url: string) => {
+    throw new Error(`Redirected to ${url}`);
+  }),
+}));
+
+vi.mock("@/components/admin/PostForm", () => ({
+  default: ({ tags }: { tags: string[] }) => (
+    <div data-testid="post-form">Tags: {tags.join(", ")}</div>
   ),
 }));
 
-describe('NewPostPage', () => {
+describe("NewPostPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: "1", name: "admin", role: "admin" },
+      expires: "",
+    });
   });
 
-  it('renders PostForm with distinct tags', async () => {
-    (prisma.post.findMany as any).mockResolvedValue([
-      { tag: 'react' },
-      { tag: 'nextjs' },
+  it("renders PostForm with distinct tags for admin", async () => {
+    vi.mocked(postService.getDistinctTags).mockResolvedValue([
+      "react",
+      "nextjs",
     ]);
 
     const PageContent = await NewPostPage();
     render(PageContent);
 
-    expect(screen.getByText('New Post')).toBeInTheDocument();
-    expect(screen.getByTestId('post-form')).toBeInTheDocument();
-    expect(screen.getByText('Tags: react, nextjs')).toBeInTheDocument();
+    expect(screen.getByText("New Post")).toBeInTheDocument();
+    expect(screen.getByTestId("post-form")).toBeInTheDocument();
+    expect(screen.getByText("Tags: react, nextjs")).toBeInTheDocument();
+  });
 
-    expect(prisma.post.findMany).toHaveBeenCalledWith({
-      select: { tag: true },
-      distinct: ['tag'],
+  it("redirects viewer away from NewPostPage", async () => {
+    vi.mocked(getServerSession).mockResolvedValueOnce({
+      user: { id: "2", name: "viewer", role: "viewer" },
+      expires: "",
     });
+
+    await expect(NewPostPage()).rejects.toThrow("Redirected to /admin/posts");
+    expect(redirect).toHaveBeenCalledWith("/admin/posts");
   });
 });

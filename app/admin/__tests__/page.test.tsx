@@ -1,67 +1,104 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import AdminDashboard from '../page';
-import prisma from '@/lib/prisma';
+import type { ReactNode } from "react";
+import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import AdminDashboard from "../page";
+import { postService } from "@/lib/services/postService";
+import { messageService } from "@/lib/services/messageService";
+import { subscriberService } from "@/lib/services/subscriberService";
 
-vi.mock('@/lib/prisma', () => ({
-  default: {
-    post: {
-      count: vi.fn(),
-      findMany: vi.fn(),
-    },
-    message: {
-      count: vi.fn(),
-      findMany: vi.fn(),
-    },
-    subscriber: {
-      count: vi.fn(),
-    },
+vi.mock("@/lib/services/postService", () => ({
+  postService: {
+    getDashboardPostSummary: vi.fn(),
   },
 }));
 
-vi.mock('next/link', () => ({
-  default: ({ children, href }: any) => <a href={href}>{children}</a>,
+vi.mock("@/lib/services/messageService", () => ({
+  messageService: {
+    getDashboardMessageSummary: vi.fn(),
+  },
 }));
 
-describe('AdminDashboard', () => {
+vi.mock("@/lib/services/subscriberService", () => ({
+  subscriberService: {
+    getSubscriberCount: vi.fn(),
+  },
+}));
+
+vi.mock("next/link", () => ({
+  default: ({ children, href }: { children: ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+
+describe("AdminDashboard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders dashboard statistics and recent data', async () => {
-    (prisma.post.count as any).mockResolvedValue(10);
-    (prisma.message.count as any).mockImplementation((args: any) => {
-      if (args?.where?.read === false) return 2; // unread count
-      return 15; // total count
+  it("renders dashboard statistics and recent data", async () => {
+    vi.mocked(postService.getDashboardPostSummary).mockResolvedValue({
+      count: 10,
+      recent: [
+        {
+          id: 1,
+          title: "Recent Post",
+          slug: "recent-post",
+          excerpt: "Exc",
+          content: "",
+          tag: "news",
+          read_time: 4,
+          reads: 12,
+          reads_trend: "up",
+          published_at: new Date("2026-01-01"),
+          is_featured: false,
+        },
+      ],
     });
-    (prisma.subscriber.count as any).mockResolvedValue(100);
 
-    (prisma.post.findMany as any).mockResolvedValue([
-      { id: 1, title: 'Recent Post', slug: 'recent-post', tag: 'news', published_at: new Date('2023-01-01') },
-    ]);
+    vi.mocked(messageService.getDashboardMessageSummary).mockResolvedValue({
+      count: 15,
+      unreadCount: 2,
+      recent: [
+        {
+          id: 1,
+          name: "Alice",
+          email: "alice@example.com",
+          subject: "Hello",
+          body: "Hi",
+          read: false,
+          created_at: new Date("2026-01-02"),
+        },
+        {
+          id: 2,
+          name: "Bob",
+          email: "bob@example.com",
+          subject: "",
+          body: "Hey",
+          read: true,
+          created_at: new Date("2026-01-03"),
+        },
+      ],
+    });
 
-    (prisma.message.findMany as any).mockResolvedValue([
-      { id: 1, name: 'Alice', subject: 'Hello', read: false, created_at: new Date('2023-01-02') },
-      { id: 2, name: 'Bob', subject: '', read: true, created_at: new Date('2023-01-03') },
-    ]);
+    vi.mocked(subscriberService.getSubscriberCount).mockResolvedValue(100);
 
     const PageContent = await AdminDashboard();
     render(PageContent);
 
-    // Check stats
-    expect(screen.getByText('10')).toBeInTheDocument(); // Posts
-    expect(screen.getByText('15')).toBeInTheDocument(); // Messages
-    expect(screen.getByText('100')).toBeInTheDocument(); // Subscribers
-    expect(screen.getByText('2 unread')).toBeInTheDocument();
+    expect(screen.getByText("10")).toBeInTheDocument();
+    expect(screen.getByText("15")).toBeInTheDocument();
+    expect(screen.getByText("100")).toBeInTheDocument();
+    expect(screen.getByText("2 unread")).toBeInTheDocument();
 
-    // Check posts
-    expect(screen.getByText('Recent Post')).toHaveAttribute('href', '/post/recent-post');
-    expect(screen.getByText('news')).toBeInTheDocument();
+    expect(screen.getByText("Recent Post")).toHaveAttribute(
+      "href",
+      "/post/recent-post"
+    );
+    expect(screen.getByText("news")).toBeInTheDocument();
 
-    // Check messages
-    expect(screen.getByText('Alice')).toBeInTheDocument();
-    expect(screen.getByText('Hello')).toBeInTheDocument();
-    expect(screen.getByText('Bob')).toBeInTheDocument();
-    expect(screen.getByText('(no subject)')).toBeInTheDocument();
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.getByText("Bob")).toBeInTheDocument();
+    expect(screen.getByText("(no subject)")).toBeInTheDocument();
   });
 });

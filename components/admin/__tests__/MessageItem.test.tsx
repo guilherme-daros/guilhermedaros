@@ -1,100 +1,102 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import MessageItem from '../MessageItem';
-import { markMessageRead, deleteMessage } from '@/app/actions/admin';
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import MessageItem, { type MessageRowData } from "../MessageItem";
+import { markMessageRead, deleteMessage } from "@/app/actions/admin";
 
-vi.mock('@/app/actions/admin', () => ({
+vi.mock("@/app/actions/admin", () => ({
   markMessageRead: vi.fn(),
   deleteMessage: vi.fn(),
 }));
 
-describe('MessageItem', () => {
-  const mockMsg = {
+describe("MessageItem", () => {
+  const mockMsg: MessageRowData = {
     id: 1,
-    subject: 'Test Subject',
-    name: 'John Doe',
-    email: 'john@test.com',
-    body: 'Hello world',
-    created_at: '2026-05-21T10:00:00.000Z',
+    subject: "Test Subject",
+    name: "John Doe",
+    email: "john@test.com",
+    body: "Hello world",
+    created_at: "2026-05-21T10:00:00.000Z",
     read: false,
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true));
+    vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
   });
 
-  const renderItem = (msg = mockMsg) => {
+  const renderItem = (msg = mockMsg, isAdmin = true) => {
     return render(
       <table>
         <tbody>
-          <MessageItem msg={msg} />
+          <MessageItem msg={msg} isAdmin={isAdmin} />
         </tbody>
       </table>
     );
   };
 
-  it('renders unread message correctly', () => {
+  it("renders unread message correctly", () => {
     renderItem();
-    expect(screen.getByText('Test Subject')).toBeInTheDocument();
-    expect(screen.getByText('John Doe')).toBeInTheDocument();
-    // Body is hidden initially
-    expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
+    expect(screen.getByText("Test Subject")).toBeInTheDocument();
+    expect(screen.getByText("John Doe")).toBeInTheDocument();
+    expect(screen.queryByText("Hello world")).not.toBeInTheDocument();
   });
 
-  it('opens accordion and marks as read on click', async () => {
+  it("opens accordion and marks as read on click for admin", async () => {
     renderItem();
-    
-    // Click on the row (subject cell)
-    const subject = screen.getByText('Test Subject');
-    fireEvent.click(subject);
-    
+
+    fireEvent.click(screen.getByText("Test Subject"));
+
     expect(markMessageRead).toHaveBeenCalledWith(1);
-    
-    // Accordion content is shown after state update
+
     await waitFor(() => {
-      expect(screen.getByText('Hello world')).toBeInTheDocument();
-      expect(screen.getByText('John Doe <john@test.com>')).toBeInTheDocument();
+      expect(screen.getByText("Hello world")).toBeInTheDocument();
+      expect(screen.getByText("John Doe <john@test.com>")).toBeInTheDocument();
     });
   });
 
-  it('does not call markMessageRead if already read', async () => {
-    renderItem({ ...mockMsg, read: true });
-    
-    const subject = screen.getByText('Test Subject');
-    fireEvent.click(subject);
-    
+  it("opens accordion in read-only mode without mutating for viewer", async () => {
+    renderItem(mockMsg, false);
+
+    expect(screen.queryByRole("button", { name: /del/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Test Subject"));
+
     expect(markMessageRead).not.toHaveBeenCalled();
-    expect(screen.getByText('Hello world')).toBeInTheDocument();
+    expect(screen.getByText("Hello world")).toBeInTheDocument();
   });
 
-  it('deletes the message and hides it', async () => {
+  it("does not call markMessageRead if already read", () => {
+    renderItem({ ...mockMsg, read: true });
+
+    fireEvent.click(screen.getByText("Test Subject"));
+
+    expect(markMessageRead).not.toHaveBeenCalled();
+    expect(screen.getByText("Hello world")).toBeInTheDocument();
+  });
+
+  it("deletes the message and hides it", async () => {
     renderItem();
-    
-    const delBtn = screen.getByRole('button', { name: /del/i });
+
+    const delBtn = screen.getByRole("button", { name: /del/i });
     fireEvent.click(delBtn);
-    
-    expect(window.confirm).toHaveBeenCalledWith('Delete this message?');
+
+    expect(window.confirm).toHaveBeenCalledWith("Delete this message?");
     expect(deleteMessage).toHaveBeenCalledWith(1);
-    
-    // Message should be removed from DOM
+
     await waitFor(() => {
-      expect(screen.queryByText('Test Subject')).not.toBeInTheDocument();
+      expect(screen.queryByText("Test Subject")).not.toBeInTheDocument();
     });
   });
 
-  it('stops propagation when delete is clicked so accordion does not open', async () => {
+  it("stops propagation when delete is clicked so accordion does not open", async () => {
     renderItem();
-    
-    const delBtn = screen.getByRole('button', { name: /del/i });
+
+    const delBtn = screen.getByRole("button", { name: /del/i });
     fireEvent.click(delBtn);
-    
-    // Message should be removed from DOM, wait for state update
+
     await waitFor(() => {
-      expect(screen.queryByText('Test Subject')).not.toBeInTheDocument();
+      expect(screen.queryByText("Test Subject")).not.toBeInTheDocument();
     });
-    
-    // markMessageRead should not be called because event propagation is stopped
+
     expect(markMessageRead).not.toHaveBeenCalled();
   });
 });

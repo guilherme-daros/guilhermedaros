@@ -1,95 +1,97 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import AdminUsers from '../page';
-import prisma from '@/lib/prisma';
-import { getServerSession } from 'next-auth';
+import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import AdminUsers from "../page";
+import { userService } from "@/lib/services/userService";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import type { SafeUser } from "@/types";
 
-// Mock the dependencies
-vi.mock('@/lib/prisma', () => ({
-  default: {
-    user: {
-      findMany: vi.fn(),
-    },
+vi.mock("@/lib/services/userService", () => ({
+  userService: {
+    getAllUsers: vi.fn(),
   },
 }));
 
-vi.mock('next-auth', () => ({
+vi.mock("next-auth", () => ({
   getServerSession: vi.fn(),
 }));
 
-vi.mock('@/components/admin/CreateUserModal', () => ({
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn().mockImplementation((url: string) => {
+    throw new Error(`Redirected to ${url}`);
+  }),
+}));
+
+vi.mock("@/components/admin/CreateUserModal", () => ({
   default: () => <div data-testid="create-user-modal">CreateUserModal</div>,
 }));
 
-vi.mock('@/components/admin/DeleteButton', () => ({
-  default: ({ disabled, id }: any) => (
+vi.mock("@/components/admin/DeleteButton", () => ({
+  default: ({ disabled, id }: { disabled?: boolean; id: number }) => (
     <button data-testid={`delete-btn-${id}`} disabled={disabled}>
       Delete {id}
     </button>
   ),
 }));
 
-const mockUsers = [
-  { id: 1, username: 'admin', role: 'admin', created_at: new Date('2023-01-01T00:00:00Z') },
-  { id: 2, username: 'johndoe', role: 'user', created_at: new Date('2023-01-02T00:00:00Z') },
+const mockUsers: SafeUser[] = [
+  {
+    id: 1,
+    username: "admin",
+    role: "admin",
+    created_at: new Date("2026-01-01T00:00:00Z"),
+  },
+  {
+    id: 2,
+    username: "johndoe",
+    role: "viewer",
+    created_at: new Date("2026-01-02T00:00:00Z"),
+  },
 ];
 
-describe('AdminUsers Page', () => {
+describe("AdminUsers Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders users and CreateUserModal when currentUser is admin', async () => {
-    (getServerSession as any).mockResolvedValue({
-      user: { name: 'admin', role: 'admin' },
+  it("renders users and CreateUserModal when currentUser is admin", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: "1", name: "admin", role: "admin" },
+      expires: "",
     });
-    (prisma.user.findMany as any).mockResolvedValue(mockUsers);
+    vi.mocked(userService.getAllUsers).mockResolvedValue(mockUsers);
 
-    // Call the server component directly
     const PageContent = await AdminUsers();
     render(PageContent);
 
-    expect(screen.getByText('johndoe')).toBeInTheDocument();
-    expect(screen.getAllByText('admin').length).toBeGreaterThan(0);
-    
-    // Admin should see the create user modal
-    expect(screen.getByTestId('create-user-modal')).toBeInTheDocument();
+    expect(screen.getByText("johndoe")).toBeInTheDocument();
+    expect(screen.getAllByText("admin").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("create-user-modal")).toBeInTheDocument();
 
-    // Delete button for 'admin' (current user) should be disabled
-    const deleteAdminBtn = screen.getByTestId('delete-btn-1');
-    expect(deleteAdminBtn).toBeDisabled();
-
-    // Delete button for 'johndoe' should be enabled
-    const deleteUserBtn = screen.getByTestId('delete-btn-2');
-    expect(deleteUserBtn).not.toBeDisabled();
+    expect(screen.getByTestId("delete-btn-1")).toBeDisabled();
+    expect(screen.getByTestId("delete-btn-2")).not.toBeDisabled();
   });
 
-  it('renders users but hides admin actions when currentUser is not admin', async () => {
-    (getServerSession as any).mockResolvedValue({
-      user: { name: 'johndoe', role: 'user' },
+  it("redirects non-admin users to /admin", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: "2", name: "johndoe", role: "viewer" },
+      expires: "",
     });
-    (prisma.user.findMany as any).mockResolvedValue(mockUsers);
 
-    const PageContent = await AdminUsers();
-    render(PageContent);
-
-    // Should not see create user modal
-    expect(screen.queryByTestId('create-user-modal')).not.toBeInTheDocument();
-
-    // All delete buttons should be disabled for non-admins
-    expect(screen.getByTestId('delete-btn-1')).toBeDisabled();
-    expect(screen.getByTestId('delete-btn-2')).toBeDisabled();
+    await expect(AdminUsers()).rejects.toThrow("Redirected to /admin");
+    expect(redirect).toHaveBeenCalledWith("/admin");
   });
 
-  it('renders empty state when no users are found', async () => {
-    (getServerSession as any).mockResolvedValue({
-      user: { name: 'admin', role: 'admin' },
+  it("renders empty state when no users are found", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: "1", name: "admin", role: "admin" },
+      expires: "",
     });
-    (prisma.user.findMany as any).mockResolvedValue([]);
+    vi.mocked(userService.getAllUsers).mockResolvedValue([]);
 
     const PageContent = await AdminUsers();
     render(PageContent);
 
-    expect(screen.getByText('No users found.')).toBeInTheDocument();
+    expect(screen.getByText("No users found.")).toBeInTheDocument();
   });
 });

@@ -1,10 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { submitContactForm, subscribeNewsletter } from "../public";
+import type { Message, Subscriber } from "@prisma/client";
+import {
+  submitContactForm,
+  subscribeNewsletter,
+  recordPostView,
+} from "../public";
 import { messageService } from "@/lib/services/messageService";
 import { subscriberService } from "@/lib/services/subscriberService";
+import { postService } from "@/lib/services/postService";
 import { isRateLimited } from "@/lib/rateLimit";
 
-// ─── Service mocks ────────────────────────────────────────────────────────────
 vi.mock("@/lib/services/messageService", () => ({
   messageService: { createMessage: vi.fn() },
 }));
@@ -13,20 +18,25 @@ vi.mock("@/lib/services/subscriberService", () => ({
   subscriberService: { addSubscriber: vi.fn() },
 }));
 
-// ─── Rate limiter: allow by default, mockable in tests ────────────────────────
+vi.mock("@/lib/services/postService", () => ({
+  postService: { incrementPostReads: vi.fn() },
+}));
+
 vi.mock("@/lib/rateLimit", () => ({
   isRateLimited: vi.fn(),
   getClientIp: vi.fn().mockResolvedValue("127.0.0.1"),
 }));
 
-// ─── next/headers mock ────────────────────────────────────────────────────────
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+}));
+
 vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue({
     get: vi.fn().mockReturnValue("127.0.0.1"),
   }),
 }));
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 function makeContactForm(overrides: Record<string, string> = {}): FormData {
   const fd = new FormData();
   fd.append("name", overrides.name ?? "Alice");
@@ -42,7 +52,6 @@ function makeNewsletterForm(email = "alice@example.com"): FormData {
   return fd;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 describe("submitContactForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -50,7 +59,9 @@ describe("submitContactForm", () => {
   });
 
   it("saves message and returns success with valid data", async () => {
-    vi.mocked(messageService.createMessage).mockResolvedValueOnce({} as any);
+    vi.mocked(messageService.createMessage).mockResolvedValueOnce(
+      {} as Message
+    );
 
     const result = await submitContactForm(null, makeContactForm());
 
@@ -63,18 +74,18 @@ describe("submitContactForm", () => {
     expect(result).toEqual({ success: true });
   });
 
-  it("returns error when name is missing", async () => {
+  it("returns clean formatted error when name is missing", async () => {
     const result = await submitContactForm(null, makeContactForm({ name: "" }));
-    expect(result).toHaveProperty("error");
+    expect(result.error).toMatch(/name: Name is required/i);
     expect(messageService.createMessage).not.toHaveBeenCalled();
   });
 
-  it("returns error when email is invalid", async () => {
+  it("returns clean formatted error when email is invalid", async () => {
     const result = await submitContactForm(
       null,
       makeContactForm({ email: "not-an-email" })
     );
-    expect(result).toHaveProperty("error");
+    expect(result.error).toMatch(/Invalid email address/i);
     expect(messageService.createMessage).not.toHaveBeenCalled();
   });
 
@@ -99,13 +110,11 @@ describe("submitContactForm", () => {
     vi.mocked(isRateLimited).mockReturnValueOnce(true);
 
     const result = await submitContactForm(null, makeContactForm());
-    expect(result).toHaveProperty("error");
     expect(result.error).toMatch(/too many requests/i);
     expect(messageService.createMessage).not.toHaveBeenCalled();
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 describe("subscribeNewsletter", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -113,7 +122,9 @@ describe("subscribeNewsletter", () => {
   });
 
   it("creates subscriber and returns success with valid email", async () => {
-    vi.mocked(subscriberService.addSubscriber).mockResolvedValueOnce({} as any);
+    vi.mocked(subscriberService.addSubscriber).mockResolvedValueOnce(
+      {} as Subscriber
+    );
 
     const result = await subscribeNewsletter(null, makeNewsletterForm());
 
@@ -128,7 +139,7 @@ describe("subscribeNewsletter", () => {
       null,
       makeNewsletterForm("not-valid")
     );
-    expect(result).toHaveProperty("error");
+    expect(result.error).toMatch(/Invalid email address/i);
     expect(subscriberService.addSubscriber).not.toHaveBeenCalled();
   });
 
@@ -156,8 +167,25 @@ describe("subscribeNewsletter", () => {
     vi.mocked(isRateLimited).mockReturnValueOnce(true);
 
     const result = await subscribeNewsletter(null, makeNewsletterForm());
-    expect(result).toHaveProperty("error");
     expect(result.error).toMatch(/too many requests/i);
     expect(subscriberService.addSubscriber).not.toHaveBeenCalled();
+  });
+});
+
+describe("recordPostView", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(isRateLimited).mockReturnValue(false);
+  });
+
+  it("increments post reads when not rate limited", async () => {
+    await recordPostView("my-post");
+    expect(postService.incrementPostReads).toHaveBeenCalledWith("my-post");
+  });
+
+  it("skips increment when rate limited", async () => {
+    vi.mocked(isRateLimited).mockReturnValueOnce(true);
+    await recordPostView("my-post");
+    expect(postService.incrementPostReads).not.toHaveBeenCalled();
   });
 });
