@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import DOMPurify from "isomorphic-dompurify";
+import { useEffect, useRef, useState } from "react";
 import { recordPostView } from "@/app/actions/public";
 
 export function PostViewTracker({ slug }: { slug: string }) {
@@ -55,79 +54,5 @@ export function CopyLinkButton() {
     >
       {copied ? "Copied!" : "Copy link"}
     </button>
-  );
-}
-
-type TocItem = { id: string; text: string; tag: "H2" | "H3" };
-
-function stripHtmlTags(html: string): string {
-  return html.replace(/<[^>]*>/g, "").trim();
-}
-
-function prepareArticleHtml(rawContent: string): {
-  html: string;
-  toc: TocItem[];
-} {
-  const sanitized = DOMPurify.sanitize(rawContent);
-  const toc: TocItem[] = [];
-  let index = 0;
-
-  const html = sanitized.replace(
-    /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
-    (_full, rawTag: string, attrs: string, inner: string) => {
-      const tag = rawTag.toUpperCase() as "H2" | "H3";
-      const existingIdMatch = attrs.match(/\bid\s*=\s*["']([^"']+)["']/i);
-      const id = existingIdMatch?.[1] || `heading-${index}`;
-      index += 1;
-
-      const text = stripHtmlTags(inner);
-      if (text) {
-        toc.push({ id, text, tag });
-      }
-
-      const nextAttrs = existingIdMatch ? attrs : `${attrs} id="${id}"`;
-      return `<${rawTag}${nextAttrs}>${inner}</${rawTag}>`;
-    }
-  );
-
-  return { html, toc };
-}
-
-export function ArticleBody({ content }: { content: string }) {
-  const { html, toc } = useMemo(() => prepareArticleHtml(content), [content]);
-
-  return (
-    <>
-      {toc.length > 1 && (
-        <nav
-          className="border border-border rounded-[var(--radius)] bg-surface/50 px-6 py-5 mb-8"
-          id="toc"
-          aria-label="Table of contents"
-        >
-          <div className="font-mono text-[10px] tracking-[1.5px] uppercase text-muted-foreground mb-3">
-            Table of contents
-          </div>
-          <ul className="list-none space-y-1.5 m-0 p-0">
-            {toc.map((item) => (
-              <li
-                key={item.id}
-                className={item.tag === "H3" ? "pl-4" : undefined}
-              >
-                <a
-                  href={`#${item.id}`}
-                  className="font-mono text-xs text-muted-foreground no-underline hover:text-primary transition-colors"
-                >
-                  {item.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <div
-        className="article-body"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </>
   );
 }

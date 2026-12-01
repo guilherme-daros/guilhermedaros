@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import DOMPurify from "isomorphic-dompurify";
 import prisma from "@/lib/prisma";
+import { sanitizePostHtml } from "@/lib/sanitize";
 import type { BlogMetrics } from "@/types";
 
 /**
@@ -190,7 +190,7 @@ export const postService = {
     published_at: string | Date;
     is_featured: boolean;
   }) {
-    const sanitizedContent = DOMPurify.sanitize(data.content);
+    const sanitizedContent = sanitizePostHtml(data.content);
     const createPayload: Prisma.PostCreateInput = {
       ...data,
       content: sanitizedContent,
@@ -231,7 +231,7 @@ export const postService = {
       ...(data.slug !== undefined ? { slug: data.slug } : {}),
       ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
       ...(data.content !== undefined
-        ? { content: DOMPurify.sanitize(data.content) }
+        ? { content: sanitizePostHtml(data.content) }
         : {}),
       ...(data.tag !== undefined ? { tag: data.tag } : {}),
       ...(data.read_time !== undefined ? { read_time: data.read_time } : {}),

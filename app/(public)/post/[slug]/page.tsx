@@ -5,9 +5,9 @@ import { postService } from "@/lib/services/postService";
 import {
   ReadingProgress,
   CopyLinkButton,
-  ArticleBody,
   PostViewTracker,
 } from "@/components/public/ArticleClient";
+import ArticleBody from "@/components/public/ArticleBody";
 import PostCard from "@/components/public/PostCard";
 import { Badge } from "@/components/ui/Badge";
 import { formatPostDate } from "@/lib/format";
